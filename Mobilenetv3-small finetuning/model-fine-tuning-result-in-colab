@@ -1,0 +1,1169 @@
+Requirement already satisfied: tensorflow in /usr/local/lib/python3.12/dist-packages (2.20.0)
+Requirement already satisfied: scikit-learn in /usr/local/lib/python3.12/dist-packages (1.7.2)
+Requirement already satisfied: matplotlib in /usr/local/lib/python3.12/dist-packages (3.10.7)
+Requirement already satisfied: seaborn in /usr/local/lib/python3.12/dist-packages (0.13.2)
+Requirement already satisfied: pandas in /usr/local/lib/python3.12/dist-packages (2.2.2)
+Collecting pandas
+  Using cached pandas-2.3.3-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (91 kB)
+Requirement already satisfied: librosa in /usr/local/lib/python3.12/dist-packages (0.11.0)
+Requirement already satisfied: tqdm in /usr/local/lib/python3.12/dist-packages (4.67.1)
+Requirement already satisfied: audiomentations in /usr/local/lib/python3.12/dist-packages (0.43.1)
+Requirement already satisfied: google-colab in /usr/local/lib/python3.12/dist-packages (1.0.0)
+Requirement already satisfied: absl-py>=1.0.0 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (1.4.0)
+Requirement already satisfied: astunparse>=1.6.0 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (1.6.3)
+Requirement already satisfied: flatbuffers>=24.3.25 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (25.9.23)
+Requirement already satisfied: gast!=0.5.0,!=0.5.1,!=0.5.2,>=0.2.1 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (0.6.0)
+Requirement already satisfied: google_pasta>=0.1.1 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (0.2.0)
+Requirement already satisfied: libclang>=13.0.0 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (18.1.1)
+Requirement already satisfied: opt_einsum>=2.3.2 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (3.4.0)
+Requirement already satisfied: packaging in /usr/local/lib/python3.12/dist-packages (from tensorflow) (25.0)
+Requirement already satisfied: protobuf>=5.28.0 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (5.29.5)
+Requirement already satisfied: requests<3,>=2.21.0 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (2.32.4)
+Requirement already satisfied: setuptools in /usr/local/lib/python3.12/dist-packages (from tensorflow) (75.2.0)
+Requirement already satisfied: six>=1.12.0 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (1.17.0)
+Requirement already satisfied: termcolor>=1.1.0 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (3.2.0)
+Requirement already satisfied: typing_extensions>=3.6.6 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (4.15.0)
+Requirement already satisfied: wrapt>=1.11.0 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (2.0.0)
+Requirement already satisfied: grpcio<2.0,>=1.24.3 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (1.76.0)
+Requirement already satisfied: tensorboard~=2.20.0 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (2.20.0)
+Requirement already satisfied: keras>=3.10.0 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (3.10.0)
+Requirement already satisfied: numpy>=1.26.0 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (2.0.2)
+Requirement already satisfied: h5py>=3.11.0 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (3.15.1)
+Requirement already satisfied: ml_dtypes<1.0.0,>=0.5.1 in /usr/local/lib/python3.12/dist-packages (from tensorflow) (0.5.3)
+Requirement already satisfied: scipy>=1.8.0 in /usr/local/lib/python3.12/dist-packages (from scikit-learn) (1.16.3)
+Requirement already satisfied: joblib>=1.2.0 in /usr/local/lib/python3.12/dist-packages (from scikit-learn) (1.5.2)
+Requirement already satisfied: threadpoolctl>=3.1.0 in /usr/local/lib/python3.12/dist-packages (from scikit-learn) (3.6.0)
+Requirement already satisfied: contourpy>=1.0.1 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (1.3.3)
+Requirement already satisfied: cycler>=0.10 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (0.12.1)
+Requirement already satisfied: fonttools>=4.22.0 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (4.60.1)
+Requirement already satisfied: kiwisolver>=1.3.1 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (1.4.9)
+Requirement already satisfied: pillow>=8 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (11.3.0)
+Requirement already satisfied: pyparsing>=3 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (3.2.5)
+Requirement already satisfied: python-dateutil>=2.7 in /usr/local/lib/python3.12/dist-packages (from matplotlib) (2.9.0.post0)
+Requirement already satisfied: pytz>=2020.1 in /usr/local/lib/python3.12/dist-packages (from pandas) (2025.2)
+Requirement already satisfied: tzdata>=2022.7 in /usr/local/lib/python3.12/dist-packages (from pandas) (2025.2)
+Requirement already satisfied: audioread>=2.1.9 in /usr/local/lib/python3.12/dist-packages (from librosa) (3.1.0)
+Requirement already satisfied: numba>=0.51.0 in /usr/local/lib/python3.12/dist-packages (from librosa) (0.60.0)
+Requirement already satisfied: decorator>=4.3.0 in /usr/local/lib/python3.12/dist-packages (from librosa) (4.4.2)
+Requirement already satisfied: soundfile>=0.12.1 in /usr/local/lib/python3.12/dist-packages (from librosa) (0.13.1)
+Requirement already satisfied: pooch>=1.1 in /usr/local/lib/python3.12/dist-packages (from librosa) (1.8.2)
+Requirement already satisfied: soxr>=0.3.2 in /usr/local/lib/python3.12/dist-packages (from librosa) (0.5.0.post1)
+Requirement already satisfied: lazy_loader>=0.1 in /usr/local/lib/python3.12/dist-packages (from librosa) (0.4)
+Requirement already satisfied: msgpack>=1.0 in /usr/local/lib/python3.12/dist-packages (from librosa) (1.1.2)
+Requirement already satisfied: numpy-minmax<1,>=0.3.0 in /usr/local/lib/python3.12/dist-packages (from audiomentations) (0.5.0)
+Requirement already satisfied: numpy-rms<1,>=0.4.2 in /usr/local/lib/python3.12/dist-packages (from audiomentations) (0.6.0)
+Requirement already satisfied: python-stretch<1,>=0.3.1 in /usr/local/lib/python3.12/dist-packages (from audiomentations) (0.3.1)
+Requirement already satisfied: google-auth==2.38.0 in /usr/local/lib/python3.12/dist-packages (from google-colab) (2.38.0)
+Requirement already satisfied: ipykernel==6.17.1 in /usr/local/lib/python3.12/dist-packages (from google-colab) (6.17.1)
+Requirement already satisfied: ipyparallel==8.8.0 in /usr/local/lib/python3.12/dist-packages (from google-colab) (8.8.0)
+Requirement already satisfied: ipython==7.34.0 in /usr/local/lib/python3.12/dist-packages (from google-colab) (7.34.0)
+Requirement already satisfied: jupyter-server==2.14.0 in /usr/local/lib/python3.12/dist-packages (from google-colab) (2.14.0)
+Requirement already satisfied: portpicker==1.5.2 in /usr/local/lib/python3.12/dist-packages (from google-colab) (1.5.2)
+Requirement already satisfied: tornado==6.5.1 in /usr/local/lib/python3.12/dist-packages (from google-colab) (6.5.1)
+Requirement already satisfied: cachetools<6.0,>=2.0.0 in /usr/local/lib/python3.12/dist-packages (from google-auth==2.38.0->google-colab) (5.5.2)
+Requirement already satisfied: pyasn1-modules>=0.2.1 in /usr/local/lib/python3.12/dist-packages (from google-auth==2.38.0->google-colab) (0.4.2)
+Requirement already satisfied: rsa<5,>=3.1.4 in /usr/local/lib/python3.12/dist-packages (from google-auth==2.38.0->google-colab) (4.9.1)
+Requirement already satisfied: debugpy>=1.0 in /usr/local/lib/python3.12/dist-packages (from ipykernel==6.17.1->google-colab) (1.8.15)
+Requirement already satisfied: jupyter-client>=6.1.12 in /usr/local/lib/python3.12/dist-packages (from ipykernel==6.17.1->google-colab) (7.4.9)
+Requirement already satisfied: matplotlib-inline>=0.1 in /usr/local/lib/python3.12/dist-packages (from ipykernel==6.17.1->google-colab) (0.2.1)
+Requirement already satisfied: nest-asyncio in /usr/local/lib/python3.12/dist-packages (from ipykernel==6.17.1->google-colab) (1.6.0)
+Requirement already satisfied: psutil in /usr/local/lib/python3.12/dist-packages (from ipykernel==6.17.1->google-colab) (5.9.5)
+Requirement already satisfied: pyzmq>=17 in /usr/local/lib/python3.12/dist-packages (from ipykernel==6.17.1->google-colab) (26.2.1)
+Requirement already satisfied: traitlets>=5.1.0 in /usr/local/lib/python3.12/dist-packages (from ipykernel==6.17.1->google-colab) (5.7.1)
+Requirement already satisfied: entrypoints in /usr/local/lib/python3.12/dist-packages (from ipyparallel==8.8.0->google-colab) (0.4)
+Requirement already satisfied: jedi>=0.16 in /usr/local/lib/python3.12/dist-packages (from ipython==7.34.0->google-colab) (0.19.2)
+Requirement already satisfied: pickleshare in /usr/local/lib/python3.12/dist-packages (from ipython==7.34.0->google-colab) (0.7.5)
+Requirement already satisfied: prompt-toolkit!=3.0.0,!=3.0.1,<3.1.0,>=2.0.0 in /usr/local/lib/python3.12/dist-packages (from ipython==7.34.0->google-colab) (3.0.52)
+Requirement already satisfied: pygments in /usr/local/lib/python3.12/dist-packages (from ipython==7.34.0->google-colab) (2.19.2)
+Requirement already satisfied: backcall in /usr/local/lib/python3.12/dist-packages (from ipython==7.34.0->google-colab) (0.2.0)
+Requirement already satisfied: pexpect>4.3 in /usr/local/lib/python3.12/dist-packages (from ipython==7.34.0->google-colab) (4.9.0)
+Requirement already satisfied: anyio>=3.1.0 in /usr/local/lib/python3.12/dist-packages (from jupyter-server==2.14.0->google-colab) (4.11.0)
+Requirement already satisfied: argon2-cffi>=21.1 in /usr/local/lib/python3.12/dist-packages (from jupyter-server==2.14.0->google-colab) (25.1.0)
+Requirement already satisfied: jinja2>=3.0.3 in /usr/local/lib/python3.12/dist-packages (from jupyter-server==2.14.0->google-colab) (3.1.6)
+Requirement already satisfied: jupyter-core!=5.0.*,>=4.12 in /usr/local/lib/python3.12/dist-packages (from jupyter-server==2.14.0->google-colab) (5.9.1)
+Requirement already satisfied: jupyter-events>=0.9.0 in /usr/local/lib/python3.12/dist-packages (from jupyter-server==2.14.0->google-colab) (0.12.0)
+Requirement already satisfied: jupyter-server-terminals>=0.4.4 in /usr/local/lib/python3.12/dist-packages (from jupyter-server==2.14.0->google-colab) (0.5.3)
+Requirement already satisfied: nbconvert>=6.4.4 in /usr/local/lib/python3.12/dist-packages (from jupyter-server==2.14.0->google-colab) (7.16.6)
+Requirement already satisfied: nbformat>=5.3.0 in /usr/local/lib/python3.12/dist-packages (from jupyter-server==2.14.0->google-colab) (5.10.4)
+Requirement already satisfied: overrides>=5.0 in /usr/local/lib/python3.12/dist-packages (from jupyter-server==2.14.0->google-colab) (7.7.0)
+Requirement already satisfied: prometheus-client>=0.9 in /usr/local/lib/python3.12/dist-packages (from jupyter-server==2.14.0->google-colab) (0.23.1)
+Requirement already satisfied: send2trash>=1.8.2 in /usr/local/lib/python3.12/dist-packages (from jupyter-server==2.14.0->google-colab) (1.8.3)
+Requirement already satisfied: terminado>=0.8.3 in /usr/local/lib/python3.12/dist-packages (from jupyter-server==2.14.0->google-colab) (0.18.1)
+Requirement already satisfied: websocket-client>=1.7 in /usr/local/lib/python3.12/dist-packages (from jupyter-server==2.14.0->google-colab) (1.9.0)
+Requirement already satisfied: charset_normalizer<4,>=2 in /usr/local/lib/python3.12/dist-packages (from requests<3,>=2.21.0->tensorflow) (3.4.4)
+Requirement already satisfied: idna<4,>=2.5 in /usr/local/lib/python3.12/dist-packages (from requests<3,>=2.21.0->tensorflow) (3.11)
+Requirement already satisfied: urllib3<3,>=1.21.1 in /usr/local/lib/python3.12/dist-packages (from requests<3,>=2.21.0->tensorflow) (2.5.0)
+Requirement already satisfied: certifi>=2017.4.17 in /usr/local/lib/python3.12/dist-packages (from requests<3,>=2.21.0->tensorflow) (2025.10.5)
+Requirement already satisfied: wheel<1.0,>=0.23.0 in /usr/local/lib/python3.12/dist-packages (from astunparse>=1.6.0->tensorflow) (0.45.1)
+Requirement already satisfied: rich in /usr/local/lib/python3.12/dist-packages (from keras>=3.10.0->tensorflow) (13.9.4)
+Requirement already satisfied: namex in /usr/local/lib/python3.12/dist-packages (from keras>=3.10.0->tensorflow) (0.1.0)
+Requirement already satisfied: optree in /usr/local/lib/python3.12/dist-packages (from keras>=3.10.0->tensorflow) (0.17.0)
+Requirement already satisfied: llvmlite<0.44,>=0.43.0dev0 in /usr/local/lib/python3.12/dist-packages (from numba>=0.51.0->librosa) (0.43.0)
+Requirement already satisfied: cffi>=1.0.0 in /usr/local/lib/python3.12/dist-packages (from numpy-minmax<1,>=0.3.0->audiomentations) (2.0.0)
+Requirement already satisfied: platformdirs>=2.5.0 in /usr/local/lib/python3.12/dist-packages (from pooch>=1.1->librosa) (4.5.0)
+Requirement already satisfied: markdown>=2.6.8 in /usr/local/lib/python3.12/dist-packages (from tensorboard~=2.20.0->tensorflow) (3.10)
+Requirement already satisfied: tensorboard-data-server<0.8.0,>=0.7.0 in /usr/local/lib/python3.12/dist-packages (from tensorboard~=2.20.0->tensorflow) (0.7.2)
+Requirement already satisfied: werkzeug>=1.0.1 in /usr/local/lib/python3.12/dist-packages (from tensorboard~=2.20.0->tensorflow) (3.1.3)
+Requirement already satisfied: sniffio>=1.1 in /usr/local/lib/python3.12/dist-packages (from anyio>=3.1.0->jupyter-server==2.14.0->google-colab) (1.3.1)
+Requirement already satisfied: argon2-cffi-bindings in /usr/local/lib/python3.12/dist-packages (from argon2-cffi>=21.1->jupyter-server==2.14.0->google-colab) (25.1.0)
+Requirement already satisfied: pycparser in /usr/local/lib/python3.12/dist-packages (from cffi>=1.0.0->numpy-minmax<1,>=0.3.0->audiomentations) (2.23)
+Requirement already satisfied: parso<0.9.0,>=0.8.4 in /usr/local/lib/python3.12/dist-packages (from jedi>=0.16->ipython==7.34.0->google-colab) (0.8.5)
+Requirement already satisfied: MarkupSafe>=2.0 in /usr/local/lib/python3.12/dist-packages (from jinja2>=3.0.3->jupyter-server==2.14.0->google-colab) (3.0.3)
+Requirement already satisfied: jsonschema>=4.18.0 in /usr/local/lib/python3.12/dist-packages (from jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (4.25.1)
+Requirement already satisfied: python-json-logger>=2.0.4 in /usr/local/lib/python3.12/dist-packages (from jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (4.0.0)
+Requirement already satisfied: pyyaml>=5.3 in /usr/local/lib/python3.12/dist-packages (from jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (6.0.3)
+Requirement already satisfied: referencing in /usr/local/lib/python3.12/dist-packages (from jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (0.37.0)
+Requirement already satisfied: rfc3339-validator in /usr/local/lib/python3.12/dist-packages (from jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (0.1.4)
+Requirement already satisfied: rfc3986-validator>=0.1.1 in /usr/local/lib/python3.12/dist-packages (from jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (0.1.1)
+Requirement already satisfied: beautifulsoup4 in /usr/local/lib/python3.12/dist-packages (from nbconvert>=6.4.4->jupyter-server==2.14.0->google-colab) (4.13.5)
+Requirement already satisfied: bleach!=5.0.0 in /usr/local/lib/python3.12/dist-packages (from bleach[css]!=5.0.0->nbconvert>=6.4.4->jupyter-server==2.14.0->google-colab) (6.3.0)
+Requirement already satisfied: defusedxml in /usr/local/lib/python3.12/dist-packages (from nbconvert>=6.4.4->jupyter-server==2.14.0->google-colab) (0.7.1)
+Requirement already satisfied: jupyterlab-pygments in /usr/local/lib/python3.12/dist-packages (from nbconvert>=6.4.4->jupyter-server==2.14.0->google-colab) (0.3.0)
+Requirement already satisfied: mistune<4,>=2.0.3 in /usr/local/lib/python3.12/dist-packages (from nbconvert>=6.4.4->jupyter-server==2.14.0->google-colab) (3.1.4)
+Requirement already satisfied: nbclient>=0.5.0 in /usr/local/lib/python3.12/dist-packages (from nbconvert>=6.4.4->jupyter-server==2.14.0->google-colab) (0.10.2)
+Requirement already satisfied: pandocfilters>=1.4.1 in /usr/local/lib/python3.12/dist-packages (from nbconvert>=6.4.4->jupyter-server==2.14.0->google-colab) (1.5.1)
+Requirement already satisfied: fastjsonschema>=2.15 in /usr/local/lib/python3.12/dist-packages (from nbformat>=5.3.0->jupyter-server==2.14.0->google-colab) (2.21.2)
+Requirement already satisfied: ptyprocess>=0.5 in /usr/local/lib/python3.12/dist-packages (from pexpect>4.3->ipython==7.34.0->google-colab) (0.7.0)
+Requirement already satisfied: wcwidth in /usr/local/lib/python3.12/dist-packages (from prompt-toolkit!=3.0.0,!=3.0.1,<3.1.0,>=2.0.0->ipython==7.34.0->google-colab) (0.2.14)
+Requirement already satisfied: pyasn1<0.7.0,>=0.6.1 in /usr/local/lib/python3.12/dist-packages (from pyasn1-modules>=0.2.1->google-auth==2.38.0->google-colab) (0.6.1)
+Requirement already satisfied: markdown-it-py>=2.2.0 in /usr/local/lib/python3.12/dist-packages (from rich->keras>=3.10.0->tensorflow) (4.0.0)
+Requirement already satisfied: webencodings in /usr/local/lib/python3.12/dist-packages (from bleach!=5.0.0->bleach[css]!=5.0.0->nbconvert>=6.4.4->jupyter-server==2.14.0->google-colab) (0.5.1)
+Requirement already satisfied: tinycss2<1.5,>=1.1.0 in /usr/local/lib/python3.12/dist-packages (from bleach[css]!=5.0.0->nbconvert>=6.4.4->jupyter-server==2.14.0->google-colab) (1.4.0)
+Requirement already satisfied: attrs>=22.2.0 in /usr/local/lib/python3.12/dist-packages (from jsonschema>=4.18.0->jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (25.4.0)
+Requirement already satisfied: jsonschema-specifications>=2023.03.6 in /usr/local/lib/python3.12/dist-packages (from jsonschema>=4.18.0->jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (2025.9.1)
+Requirement already satisfied: rpds-py>=0.7.1 in /usr/local/lib/python3.12/dist-packages (from jsonschema>=4.18.0->jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (0.28.0)
+Requirement already satisfied: fqdn in /usr/local/lib/python3.12/dist-packages (from jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (1.5.1)
+Requirement already satisfied: isoduration in /usr/local/lib/python3.12/dist-packages (from jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (20.11.0)
+Requirement already satisfied: jsonpointer>1.13 in /usr/local/lib/python3.12/dist-packages (from jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (3.0.0)
+Requirement already satisfied: rfc3987-syntax>=1.1.0 in /usr/local/lib/python3.12/dist-packages (from jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (1.1.0)
+Requirement already satisfied: uri-template in /usr/local/lib/python3.12/dist-packages (from jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (1.3.0)
+Requirement already satisfied: webcolors>=24.6.0 in /usr/local/lib/python3.12/dist-packages (from jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (25.10.0)
+Requirement already satisfied: mdurl~=0.1 in /usr/local/lib/python3.12/dist-packages (from markdown-it-py>=2.2.0->rich->keras>=3.10.0->tensorflow) (0.1.2)
+Requirement already satisfied: soupsieve>1.2 in /usr/local/lib/python3.12/dist-packages (from beautifulsoup4->nbconvert>=6.4.4->jupyter-server==2.14.0->google-colab) (2.8)
+Requirement already satisfied: lark>=1.2.2 in /usr/local/lib/python3.12/dist-packages (from rfc3987-syntax>=1.1.0->jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (1.3.1)
+Requirement already satisfied: arrow>=0.15.0 in /usr/local/lib/python3.12/dist-packages (from isoduration->jsonschema[format-nongpl]>=4.18.0->jupyter-events>=0.9.0->jupyter-server==2.14.0->google-colab) (1.4.0)
+[INFO] Mounting Google Drive...
+[WARNING] Mount point '/content/drive' exists, is not a mount, and is not empty. Attempting to clear...
+[INFO] Cleared directory '/content/drive'.
+Mounted at /content/drive
+[INFO] Google Drive mounted successfully.
+[INFO] Using strategy: MirroredStrategy. Replicas: 1
+[INFO] Loading main dataset from: /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_dataset/final_dataset_2.0.npz
+[INFO] Main dataset loaded successfully.
+    Train: (21306, 16000) Counter({np.int64(0): 13159, np.int64(1): 8147})
+    Val:   (4566, 16000) Counter({np.int64(0): 2820, np.int64(1): 1746})
+    Test:  (4566, 16000) Counter({np.int64(0): 2820, np.int64(1): 1746})
+[INFO] Class weights for training: {0: np.float64(0.8095599969602554), 1: np.float64(1.307597888793421)}
+Downloading data from https://storage.googleapis.com/tensorflow/keras-applications/mobilenet_v3/weights_mobilenet_v3_small_224_1.0_float_no_top_v2.h5
+4334752/4334752 ━━━━━━━━━━━━━━━━━━━━ 0s 0us/step
+Model: "Audio_MobileNetV3_EndToEnd"
+┏━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┳━━━━━━━━━━━━━━━━━━━━━┓
+┃ Layer (type)                                   ┃ Output Shape                        ┃             Param # ┃
+┡━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━╇━━━━━━━━━━━━━━━━━━━━━┩
+│ input_audio (InputLayer)                       │ (None, 16000)                       │                   0 │
+├────────────────────────────────────────────────┼─────────────────────────────────────┼─────────────────────┤
+│ audio_preprocessing (PreprocessingHead)        │ (None, 224, 224, 3)                 │                   0 │
+├────────────────────────────────────────────────┼─────────────────────────────────────┼─────────────────────┤
+│ spec_augment (Sequential)                      │ (None, 224, 224, 3)                 │                   0 │
+├────────────────────────────────────────────────┼─────────────────────────────────────┼─────────────────────┤
+│ mobile_net_preprocess_layer                    │ (None, 224, 224, 3)                 │                   0 │
+│ (MobileNetPreprocessLayer)                     │                                     │                     │
+├────────────────────────────────────────────────┼─────────────────────────────────────┼─────────────────────┤
+│ MobileNetV3Small (Functional)                  │ (None, 576)                         │             939,120 │
+├────────────────────────────────────────────────┼─────────────────────────────────────┼─────────────────────┤
+│ post_base_bn (BatchNormalization)              │ (None, 576)                         │               2,304 │
+├────────────────────────────────────────────────┼─────────────────────────────────────┼─────────────────────┤
+│ post_base_dropout (Dropout)                    │ (None, 576)                         │                   0 │
+├────────────────────────────────────────────────┼─────────────────────────────────────┼─────────────────────┤
+│ dense_1 (Dense)                                │ (None, 128)                         │              73,856 │
+├────────────────────────────────────────────────┼─────────────────────────────────────┼─────────────────────┤
+│ head_dropout (Dropout)                         │ (None, 128)                         │                   0 │
+├────────────────────────────────────────────────┼─────────────────────────────────────┼─────────────────────┤
+│ output (Dense)                                 │ (None, 1)                           │                 129 │
+└────────────────────────────────────────────────┴─────────────────────────────────────┴─────────────────────┘
+ Total params: 1,015,409 (3.87 MB)
+ Trainable params: 75,137 (293.50 KB)
+ Non-trainable params: 940,272 (3.59 MB)
+
+[STEP] Stage 1: Training classifier head...
+Epoch 1/50
+
+Epoch 1: val_pr_auc improved from -inf to 0.82682, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 32s - 97ms/step - accuracy: 0.7513 - loss: 0.1844 - pr_auc: 0.7430 - precision: 0.6489 - recall: 0.7620 - roc_auc: 0.8297 - val_accuracy: 0.8053 - val_loss: 0.1228 - val_pr_auc: 0.8268 - val_precision: 0.8067 - val_recall: 0.6455 - val_roc_auc: 0.8842 - learning_rate: 1.0000e-03
+Epoch 2/50
+
+Epoch 2: val_pr_auc improved from 0.82682 to 0.85743, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 20s - 59ms/step - accuracy: 0.8039 - loss: 0.1174 - pr_auc: 0.8342 - precision: 0.7185 - recall: 0.8010 - roc_auc: 0.8841 - val_accuracy: 0.8274 - val_loss: 0.1289 - val_pr_auc: 0.8574 - val_precision: 0.7917 - val_recall: 0.7446 - val_roc_auc: 0.8986 - learning_rate: 1.0000e-03
+Epoch 3/50
+
+Epoch 3: val_pr_auc improved from 0.85743 to 0.86020, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 20s - 60ms/step - accuracy: 0.8284 - loss: 0.1036 - pr_auc: 0.8613 - precision: 0.7507 - recall: 0.8251 - roc_auc: 0.9048 - val_accuracy: 0.7854 - val_loss: 0.1581 - val_pr_auc: 0.8602 - val_precision: 0.6692 - val_recall: 0.8677 - val_roc_auc: 0.8970 - learning_rate: 1.0000e-03
+Epoch 4/50
+
+Epoch 4: val_pr_auc improved from 0.86020 to 0.87501, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 20s - 59ms/step - accuracy: 0.8418 - loss: 0.0974 - pr_auc: 0.8785 - precision: 0.7710 - recall: 0.8342 - roc_auc: 0.9156 - val_accuracy: 0.8329 - val_loss: 0.1290 - val_pr_auc: 0.8750 - val_precision: 0.7807 - val_recall: 0.7829 - val_roc_auc: 0.9047 - learning_rate: 1.0000e-03
+Epoch 5/50
+
+Epoch 5: val_pr_auc did not improve from 0.87501
+333/333 - 19s - 58ms/step - accuracy: 0.8446 - loss: 0.0957 - pr_auc: 0.8822 - precision: 0.7741 - recall: 0.8382 - roc_auc: 0.9188 - val_accuracy: 0.8259 - val_loss: 0.1442 - val_pr_auc: 0.8667 - val_precision: 0.7455 - val_recall: 0.8270 - val_roc_auc: 0.9028 - learning_rate: 1.0000e-03
+Epoch 6/50
+
+Epoch 6: val_pr_auc improved from 0.87501 to 0.88434, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 20s - 59ms/step - accuracy: 0.8487 - loss: 0.0938 - pr_auc: 0.8880 - precision: 0.7793 - recall: 0.8430 - roc_auc: 0.9223 - val_accuracy: 0.8513 - val_loss: 0.1180 - val_pr_auc: 0.8843 - val_precision: 0.8155 - val_recall: 0.7898 - val_roc_auc: 0.9135 - learning_rate: 1.0000e-03
+Epoch 7/50
+
+Epoch 7: val_pr_auc did not improve from 0.88434
+333/333 - 21s - 64ms/step - accuracy: 0.8556 - loss: 0.0909 - pr_auc: 0.8967 - precision: 0.7886 - recall: 0.8505 - roc_auc: 0.9271 - val_accuracy: 0.8303 - val_loss: 0.1411 - val_pr_auc: 0.8638 - val_precision: 0.7776 - val_recall: 0.7789 - val_roc_auc: 0.8993 - learning_rate: 1.0000e-03
+Epoch 8/50
+
+Epoch 8: val_pr_auc improved from 0.88434 to 0.88546, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 19s - 58ms/step - accuracy: 0.8568 - loss: 0.0900 - pr_auc: 0.8957 - precision: 0.7903 - recall: 0.8514 - roc_auc: 0.9295 - val_accuracy: 0.8077 - val_loss: 0.1285 - val_pr_auc: 0.8855 - val_precision: 0.7002 - val_recall: 0.8694 - val_roc_auc: 0.9128 - learning_rate: 1.0000e-03
+Epoch 9/50
+
+Epoch 9: val_pr_auc did not improve from 0.88546
+333/333 - 19s - 58ms/step - accuracy: 0.8593 - loss: 0.0896 - pr_auc: 0.8974 - precision: 0.7962 - recall: 0.8495 - roc_auc: 0.9300 - val_accuracy: 0.7858 - val_loss: 0.1395 - val_pr_auc: 0.8814 - val_precision: 0.6649 - val_recall: 0.8866 - val_roc_auc: 0.9101 - learning_rate: 1.0000e-03
+Epoch 10/50
+
+Epoch 10: val_pr_auc improved from 0.88546 to 0.88852, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 19s - 58ms/step - accuracy: 0.8522 - loss: 0.0912 - pr_auc: 0.8934 - precision: 0.7866 - recall: 0.8420 - roc_auc: 0.9264 - val_accuracy: 0.8320 - val_loss: 0.1219 - val_pr_auc: 0.8885 - val_precision: 0.7519 - val_recall: 0.8368 - val_roc_auc: 0.9141 - learning_rate: 1.0000e-03
+Epoch 11/50
+
+Epoch 11: val_pr_auc did not improve from 0.88852
+333/333 - 19s - 58ms/step - accuracy: 0.8602 - loss: 0.0874 - pr_auc: 0.9040 - precision: 0.7963 - recall: 0.8525 - roc_auc: 0.9329 - val_accuracy: 0.8408 - val_loss: 0.1285 - val_pr_auc: 0.8774 - val_precision: 0.7893 - val_recall: 0.7961 - val_roc_auc: 0.9089 - learning_rate: 1.0000e-03
+Epoch 12/50
+
+Epoch 12: val_pr_auc did not improve from 0.88852
+333/333 - 19s - 57ms/step - accuracy: 0.8652 - loss: 0.0856 - pr_auc: 0.9088 - precision: 0.8016 - recall: 0.8606 - roc_auc: 0.9358 - val_accuracy: 0.8314 - val_loss: 0.1436 - val_pr_auc: 0.8697 - val_precision: 0.7961 - val_recall: 0.7514 - val_roc_auc: 0.8991 - learning_rate: 1.0000e-03
+Epoch 13/50
+
+Epoch 13: val_pr_auc did not improve from 0.88852
+333/333 - 19s - 58ms/step - accuracy: 0.8640 - loss: 0.0869 - pr_auc: 0.9070 - precision: 0.8029 - recall: 0.8541 - roc_auc: 0.9337 - val_accuracy: 0.8169 - val_loss: 0.1429 - val_pr_auc: 0.8568 - val_precision: 0.7809 - val_recall: 0.7245 - val_roc_auc: 0.8907 - learning_rate: 1.0000e-03
+Epoch 14/50
+
+Epoch 14: val_pr_auc did not improve from 0.88852
+333/333 - 19s - 57ms/step - accuracy: 0.8639 - loss: 0.0865 - pr_auc: 0.9053 - precision: 0.8020 - recall: 0.8552 - roc_auc: 0.9350 - val_accuracy: 0.8270 - val_loss: 0.1639 - val_pr_auc: 0.8627 - val_precision: 0.7969 - val_recall: 0.7348 - val_roc_auc: 0.8937 - learning_rate: 1.0000e-03
+Epoch 15/50
+
+Epoch 15: val_pr_auc did not improve from 0.88852
+333/333 - 19s - 58ms/step - accuracy: 0.8681 - loss: 0.0853 - pr_auc: 0.9090 - precision: 0.8087 - recall: 0.8581 - roc_auc: 0.9368 - val_accuracy: 0.8303 - val_loss: 0.1481 - val_pr_auc: 0.8654 - val_precision: 0.7909 - val_recall: 0.7560 - val_roc_auc: 0.9003 - learning_rate: 1.0000e-03
+Epoch 16/50
+
+Epoch 16: val_pr_auc did not improve from 0.88852
+333/333 - 19s - 57ms/step - accuracy: 0.8668 - loss: 0.0852 - pr_auc: 0.9090 - precision: 0.8059 - recall: 0.8585 - roc_auc: 0.9376 - val_accuracy: 0.8320 - val_loss: 0.1546 - val_pr_auc: 0.8687 - val_precision: 0.7848 - val_recall: 0.7726 - val_roc_auc: 0.9026 - learning_rate: 1.0000e-03
+Epoch 17/50
+
+Epoch 17: val_pr_auc did not improve from 0.88852
+333/333 - 19s - 57ms/step - accuracy: 0.8685 - loss: 0.0842 - pr_auc: 0.9117 - precision: 0.8086 - recall: 0.8597 - roc_auc: 0.9385 - val_accuracy: 0.8300 - val_loss: 0.1634 - val_pr_auc: 0.8681 - val_precision: 0.8216 - val_recall: 0.7096 - val_roc_auc: 0.8990 - learning_rate: 1.0000e-03
+Epoch 18/50
+
+Epoch 18: val_pr_auc did not improve from 0.88852
+
+Epoch 18: ReduceLROnPlateau reducing learning rate to 0.0005000000237487257.
+333/333 - 19s - 58ms/step - accuracy: 0.8685 - loss: 0.0850 - pr_auc: 0.9099 - precision: 0.8088 - recall: 0.8593 - roc_auc: 0.9383 - val_accuracy: 0.8195 - val_loss: 0.1837 - val_pr_auc: 0.8552 - val_precision: 0.8557 - val_recall: 0.6352 - val_roc_auc: 0.8858 - learning_rate: 1.0000e-03
+Epoch 19/50
+
+Epoch 19: val_pr_auc did not improve from 0.88852
+333/333 - 19s - 57ms/step - accuracy: 0.8731 - loss: 0.0827 - pr_auc: 0.9159 - precision: 0.8142 - recall: 0.8657 - roc_auc: 0.9410 - val_accuracy: 0.8290 - val_loss: 0.1430 - val_pr_auc: 0.8598 - val_precision: 0.8052 - val_recall: 0.7291 - val_roc_auc: 0.8951 - learning_rate: 5.0000e-04
+Epoch 20/50
+
+Epoch 20: val_pr_auc did not improve from 0.88852
+333/333 - 19s - 58ms/step - accuracy: 0.8754 - loss: 0.0817 - pr_auc: 0.9172 - precision: 0.8201 - recall: 0.8638 - roc_auc: 0.9424 - val_accuracy: 0.8235 - val_loss: 0.1662 - val_pr_auc: 0.8512 - val_precision: 0.8310 - val_recall: 0.6758 - val_roc_auc: 0.8863 - learning_rate: 5.0000e-04
+Epoch 21/50
+
+Epoch 21: val_pr_auc did not improve from 0.88852
+333/333 - 19s - 57ms/step - accuracy: 0.8719 - loss: 0.0829 - pr_auc: 0.9141 - precision: 0.8128 - recall: 0.8639 - roc_auc: 0.9405 - val_accuracy: 0.8239 - val_loss: 0.1629 - val_pr_auc: 0.8603 - val_precision: 0.8520 - val_recall: 0.6529 - val_roc_auc: 0.8907 - learning_rate: 5.0000e-04
+Epoch 22/50
+
+Epoch 22: val_pr_auc did not improve from 0.88852
+333/333 - 20s - 59ms/step - accuracy: 0.8762 - loss: 0.0790 - pr_auc: 0.9207 - precision: 0.8223 - recall: 0.8628 - roc_auc: 0.9457 - val_accuracy: 0.8073 - val_loss: 0.2117 - val_pr_auc: 0.8385 - val_precision: 0.8383 - val_recall: 0.6145 - val_roc_auc: 0.8760 - learning_rate: 5.0000e-04
+Epoch 23/50
+
+Epoch 23: val_pr_auc did not improve from 0.88852
+333/333 - 19s - 57ms/step - accuracy: 0.8706 - loss: 0.0820 - pr_auc: 0.9165 - precision: 0.8098 - recall: 0.8646 - roc_auc: 0.9414 - val_accuracy: 0.8237 - val_loss: 0.1846 - val_pr_auc: 0.8592 - val_precision: 0.8616 - val_recall: 0.6420 - val_roc_auc: 0.8928 - learning_rate: 5.0000e-04
+Epoch 24/50
+
+Epoch 24: val_pr_auc did not improve from 0.88852
+333/333 - 20s - 60ms/step - accuracy: 0.8760 - loss: 0.0809 - pr_auc: 0.9189 - precision: 0.8172 - recall: 0.8705 - roc_auc: 0.9437 - val_accuracy: 0.7952 - val_loss: 0.2274 - val_pr_auc: 0.8285 - val_precision: 0.8617 - val_recall: 0.5533 - val_roc_auc: 0.8698 - learning_rate: 5.0000e-04
+Epoch 25/50
+
+Epoch 25: val_pr_auc did not improve from 0.88852
+333/333 - 19s - 57ms/step - accuracy: 0.8803 - loss: 0.0794 - pr_auc: 0.9211 - precision: 0.8249 - recall: 0.8721 - roc_auc: 0.9457 - val_accuracy: 0.8077 - val_loss: 0.2228 - val_pr_auc: 0.8434 - val_precision: 0.8581 - val_recall: 0.5956 - val_roc_auc: 0.8800 - learning_rate: 5.0000e-04
+Epoch 25: early stopping
+Restoring model weights from the end of the best epoch: 10.
+
+[STEP] Stage 2: Fine-tuning top layers...
+[INFO] Loading best weights from Stage 1...
+[INFO] Best weights loaded successfully.
+[INFO] Unfreezing the top 100 layers of the base model.
+[INFO] Fine-tuning 80 trainable base layers.
+Epoch 26/100
+
+Epoch 26: val_pr_auc improved from 0.88852 to 0.89499, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 37s - 112ms/step - accuracy: 0.8710 - loss: 0.0834 - pr_auc: 0.9140 - precision: 0.8125 - recall: 0.8613 - roc_auc: 0.9399 - val_accuracy: 0.8434 - val_loss: 0.1092 - val_pr_auc: 0.8950 - val_precision: 0.7749 - val_recall: 0.8322 - val_roc_auc: 0.9211 - learning_rate: 1.0000e-05
+Epoch 27/100
+
+Epoch 27: val_pr_auc improved from 0.89499 to 0.90800, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 88ms/step - accuracy: 0.8786 - loss: 0.0803 - pr_auc: 0.9195 - precision: 0.8242 - recall: 0.8674 - roc_auc: 0.9448 - val_accuracy: 0.8395 - val_loss: 0.1154 - val_pr_auc: 0.9080 - val_precision: 0.7465 - val_recall: 0.8786 - val_roc_auc: 0.9330 - learning_rate: 1.0000e-05
+Epoch 28/100
+
+Epoch 28: val_pr_auc improved from 0.90800 to 0.91565, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 86ms/step - accuracy: 0.8846 - loss: 0.0762 - pr_auc: 0.9282 - precision: 0.8313 - recall: 0.8762 - roc_auc: 0.9505 - val_accuracy: 0.8460 - val_loss: 0.1131 - val_pr_auc: 0.9157 - val_precision: 0.7511 - val_recall: 0.8935 - val_roc_auc: 0.9390 - learning_rate: 1.0000e-05
+Epoch 29/100
+
+Epoch 29: val_pr_auc did not improve from 0.91565
+333/333 - 28s - 84ms/step - accuracy: 0.8908 - loss: 0.0724 - pr_auc: 0.9342 - precision: 0.8382 - recall: 0.8852 - roc_auc: 0.9554 - val_accuracy: 0.8493 - val_loss: 0.1152 - val_pr_auc: 0.9147 - val_precision: 0.7596 - val_recall: 0.8866 - val_roc_auc: 0.9389 - learning_rate: 1.0000e-05
+Epoch 30/100
+
+Epoch 30: val_pr_auc improved from 0.91565 to 0.92252, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 86ms/step - accuracy: 0.8910 - loss: 0.0724 - pr_auc: 0.9336 - precision: 0.8395 - recall: 0.8840 - roc_auc: 0.9555 - val_accuracy: 0.8653 - val_loss: 0.1003 - val_pr_auc: 0.9225 - val_precision: 0.7913 - val_recall: 0.8797 - val_roc_auc: 0.9450 - learning_rate: 1.0000e-05
+Epoch 31/100
+
+Epoch 31: val_pr_auc improved from 0.92252 to 0.92282, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 31s - 94ms/step - accuracy: 0.8980 - loss: 0.0689 - pr_auc: 0.9405 - precision: 0.8468 - recall: 0.8951 - roc_auc: 0.9599 - val_accuracy: 0.8548 - val_loss: 0.1102 - val_pr_auc: 0.9228 - val_precision: 0.7630 - val_recall: 0.8998 - val_roc_auc: 0.9457 - learning_rate: 1.0000e-05
+Epoch 32/100
+
+Epoch 32: val_pr_auc improved from 0.92282 to 0.92618, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 87ms/step - accuracy: 0.8974 - loss: 0.0679 - pr_auc: 0.9422 - precision: 0.8473 - recall: 0.8924 - roc_auc: 0.9605 - val_accuracy: 0.8664 - val_loss: 0.1029 - val_pr_auc: 0.9262 - val_precision: 0.7895 - val_recall: 0.8872 - val_roc_auc: 0.9481 - learning_rate: 1.0000e-05
+Epoch 33/100
+
+Epoch 33: val_pr_auc improved from 0.92618 to 0.93496, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 86ms/step - accuracy: 0.9023 - loss: 0.0658 - pr_auc: 0.9445 - precision: 0.8513 - recall: 0.9020 - roc_auc: 0.9632 - val_accuracy: 0.8688 - val_loss: 0.1021 - val_pr_auc: 0.9350 - val_precision: 0.7835 - val_recall: 0.9078 - val_roc_auc: 0.9542 - learning_rate: 1.0000e-05
+Epoch 34/100
+
+Epoch 34: val_pr_auc improved from 0.93496 to 0.93928, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 86ms/step - accuracy: 0.9040 - loss: 0.0652 - pr_auc: 0.9469 - precision: 0.8564 - recall: 0.8997 - roc_auc: 0.9642 - val_accuracy: 0.8780 - val_loss: 0.0889 - val_pr_auc: 0.9393 - val_precision: 0.8019 - val_recall: 0.9044 - val_roc_auc: 0.9576 - learning_rate: 1.0000e-05
+Epoch 35/100
+
+Epoch 35: val_pr_auc did not improve from 0.93928
+333/333 - 41s - 123ms/step - accuracy: 0.9066 - loss: 0.0635 - pr_auc: 0.9492 - precision: 0.8578 - recall: 0.9059 - roc_auc: 0.9658 - val_accuracy: 0.8765 - val_loss: 0.0938 - val_pr_auc: 0.9374 - val_precision: 0.7994 - val_recall: 0.9038 - val_roc_auc: 0.9563 - learning_rate: 1.0000e-05
+Epoch 36/100
+
+Epoch 36: val_pr_auc improved from 0.93928 to 0.94479, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 88ms/step - accuracy: 0.9095 - loss: 0.0626 - pr_auc: 0.9495 - precision: 0.8644 - recall: 0.9054 - roc_auc: 0.9669 - val_accuracy: 0.8732 - val_loss: 0.0960 - val_pr_auc: 0.9448 - val_precision: 0.7807 - val_recall: 0.9296 - val_roc_auc: 0.9616 - learning_rate: 1.0000e-05
+Epoch 37/100
+
+Epoch 37: val_pr_auc improved from 0.94479 to 0.94516, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 86ms/step - accuracy: 0.9149 - loss: 0.0595 - pr_auc: 0.9549 - precision: 0.8716 - recall: 0.9117 - roc_auc: 0.9702 - val_accuracy: 0.8872 - val_loss: 0.0841 - val_pr_auc: 0.9452 - val_precision: 0.8184 - val_recall: 0.9061 - val_roc_auc: 0.9619 - learning_rate: 1.0000e-05
+Epoch 38/100
+
+Epoch 38: val_pr_auc improved from 0.94516 to 0.94620, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 86ms/step - accuracy: 0.9112 - loss: 0.0604 - pr_auc: 0.9541 - precision: 0.8648 - recall: 0.9099 - roc_auc: 0.9692 - val_accuracy: 0.8618 - val_loss: 0.1070 - val_pr_auc: 0.9462 - val_precision: 0.7575 - val_recall: 0.9393 - val_roc_auc: 0.9627 - learning_rate: 1.0000e-05
+Epoch 39/100
+
+Epoch 39: val_pr_auc improved from 0.94620 to 0.94641, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 87ms/step - accuracy: 0.9145 - loss: 0.0595 - pr_auc: 0.9544 - precision: 0.8707 - recall: 0.9117 - roc_auc: 0.9703 - val_accuracy: 0.8795 - val_loss: 0.0859 - val_pr_auc: 0.9464 - val_precision: 0.7978 - val_recall: 0.9175 - val_roc_auc: 0.9630 - learning_rate: 1.0000e-05
+Epoch 40/100
+
+Epoch 40: val_pr_auc improved from 0.94641 to 0.94775, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 88ms/step - accuracy: 0.9174 - loss: 0.0575 - pr_auc: 0.9565 - precision: 0.8716 - recall: 0.9194 - roc_auc: 0.9721 - val_accuracy: 0.8784 - val_loss: 0.0900 - val_pr_auc: 0.9477 - val_precision: 0.7929 - val_recall: 0.9233 - val_roc_auc: 0.9637 - learning_rate: 1.0000e-05
+Epoch 41/100
+
+Epoch 41: val_pr_auc improved from 0.94775 to 0.95082, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 86ms/step - accuracy: 0.9194 - loss: 0.0564 - pr_auc: 0.9586 - precision: 0.8777 - recall: 0.9170 - roc_auc: 0.9732 - val_accuracy: 0.8947 - val_loss: 0.0771 - val_pr_auc: 0.9508 - val_precision: 0.8331 - val_recall: 0.9061 - val_roc_auc: 0.9661 - learning_rate: 1.0000e-05
+Epoch 42/100
+
+Epoch 42: val_pr_auc did not improve from 0.95082
+333/333 - 28s - 84ms/step - accuracy: 0.9202 - loss: 0.0562 - pr_auc: 0.9587 - precision: 0.8762 - recall: 0.9216 - roc_auc: 0.9733 - val_accuracy: 0.8962 - val_loss: 0.0758 - val_pr_auc: 0.9504 - val_precision: 0.8354 - val_recall: 0.9072 - val_roc_auc: 0.9660 - learning_rate: 1.0000e-05
+Epoch 43/100
+
+Epoch 43: val_pr_auc improved from 0.95082 to 0.95660, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 86ms/step - accuracy: 0.9244 - loss: 0.0549 - pr_auc: 0.9606 - precision: 0.8835 - recall: 0.9243 - roc_auc: 0.9746 - val_accuracy: 0.8951 - val_loss: 0.0768 - val_pr_auc: 0.9566 - val_precision: 0.8221 - val_recall: 0.9261 - val_roc_auc: 0.9701 - learning_rate: 1.0000e-05
+Epoch 44/100
+
+Epoch 44: val_pr_auc improved from 0.95660 to 0.96173, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 88ms/step - accuracy: 0.9230 - loss: 0.0544 - pr_auc: 0.9621 - precision: 0.8828 - recall: 0.9210 - roc_auc: 0.9750 - val_accuracy: 0.9052 - val_loss: 0.0656 - val_pr_auc: 0.9617 - val_precision: 0.8393 - val_recall: 0.9301 - val_roc_auc: 0.9736 - learning_rate: 1.0000e-05
+Epoch 45/100
+
+Epoch 45: val_pr_auc did not improve from 0.96173
+333/333 - 29s - 86ms/step - accuracy: 0.9234 - loss: 0.0548 - pr_auc: 0.9615 - precision: 0.8802 - recall: 0.9259 - roc_auc: 0.9748 - val_accuracy: 0.9025 - val_loss: 0.0713 - val_pr_auc: 0.9582 - val_precision: 0.8415 - val_recall: 0.9181 - val_roc_auc: 0.9709 - learning_rate: 1.0000e-05
+Epoch 46/100
+
+Epoch 46: val_pr_auc did not improve from 0.96173
+333/333 - 28s - 84ms/step - accuracy: 0.9222 - loss: 0.0541 - pr_auc: 0.9631 - precision: 0.8810 - recall: 0.9211 - roc_auc: 0.9753 - val_accuracy: 0.8964 - val_loss: 0.0754 - val_pr_auc: 0.9587 - val_precision: 0.8213 - val_recall: 0.9318 - val_roc_auc: 0.9717 - learning_rate: 1.0000e-05
+Epoch 47/100
+
+Epoch 47: val_pr_auc did not improve from 0.96173
+333/333 - 28s - 84ms/step - accuracy: 0.9220 - loss: 0.0557 - pr_auc: 0.9605 - precision: 0.8800 - recall: 0.9218 - roc_auc: 0.9740 - val_accuracy: 0.8958 - val_loss: 0.0768 - val_pr_auc: 0.9582 - val_precision: 0.8191 - val_recall: 0.9336 - val_roc_auc: 0.9713 - learning_rate: 1.0000e-05
+Epoch 48/100
+
+Epoch 48: val_pr_auc did not improve from 0.96173
+333/333 - 28s - 84ms/step - accuracy: 0.9266 - loss: 0.0521 - pr_auc: 0.9646 - precision: 0.8856 - recall: 0.9279 - roc_auc: 0.9769 - val_accuracy: 0.8995 - val_loss: 0.0731 - val_pr_auc: 0.9566 - val_precision: 0.8374 - val_recall: 0.9147 - val_roc_auc: 0.9701 - learning_rate: 1.0000e-05
+Epoch 49/100
+
+Epoch 49: val_pr_auc improved from 0.96173 to 0.96382, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 87ms/step - accuracy: 0.9260 - loss: 0.0522 - pr_auc: 0.9646 - precision: 0.8849 - recall: 0.9270 - roc_auc: 0.9770 - val_accuracy: 0.9036 - val_loss: 0.0685 - val_pr_auc: 0.9638 - val_precision: 0.8359 - val_recall: 0.9307 - val_roc_auc: 0.9749 - learning_rate: 1.0000e-05
+Epoch 50/100
+
+Epoch 50: val_pr_auc did not improve from 0.96382
+333/333 - 29s - 86ms/step - accuracy: 0.9303 - loss: 0.0508 - pr_auc: 0.9664 - precision: 0.8909 - recall: 0.9319 - roc_auc: 0.9781 - val_accuracy: 0.8960 - val_loss: 0.0762 - val_pr_auc: 0.9611 - val_precision: 0.8176 - val_recall: 0.9370 - val_roc_auc: 0.9735 - learning_rate: 1.0000e-05
+Epoch 51/100
+
+Epoch 51: val_pr_auc improved from 0.96382 to 0.96426, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 87ms/step - accuracy: 0.9285 - loss: 0.0510 - pr_auc: 0.9662 - precision: 0.8879 - recall: 0.9304 - roc_auc: 0.9779 - val_accuracy: 0.8973 - val_loss: 0.0775 - val_pr_auc: 0.9643 - val_precision: 0.8138 - val_recall: 0.9485 - val_roc_auc: 0.9756 - learning_rate: 1.0000e-05
+Epoch 52/100
+
+Epoch 52: val_pr_auc did not improve from 0.96426
+333/333 - 28s - 84ms/step - accuracy: 0.9303 - loss: 0.0497 - pr_auc: 0.9685 - precision: 0.8913 - recall: 0.9311 - roc_auc: 0.9792 - val_accuracy: 0.9126 - val_loss: 0.0670 - val_pr_auc: 0.9635 - val_precision: 0.8521 - val_recall: 0.9336 - val_roc_auc: 0.9750 - learning_rate: 1.0000e-05
+Epoch 53/100
+
+Epoch 53: val_pr_auc improved from 0.96426 to 0.96878, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 86ms/step - accuracy: 0.9322 - loss: 0.0484 - pr_auc: 0.9690 - precision: 0.8942 - recall: 0.9332 - roc_auc: 0.9802 - val_accuracy: 0.9074 - val_loss: 0.0687 - val_pr_auc: 0.9688 - val_precision: 0.8309 - val_recall: 0.9513 - val_roc_auc: 0.9786 - learning_rate: 1.0000e-05
+Epoch 54/100
+
+Epoch 54: val_pr_auc did not improve from 0.96878
+333/333 - 28s - 84ms/step - accuracy: 0.9310 - loss: 0.0497 - pr_auc: 0.9679 - precision: 0.8919 - recall: 0.9325 - roc_auc: 0.9790 - val_accuracy: 0.9128 - val_loss: 0.0656 - val_pr_auc: 0.9639 - val_precision: 0.8574 - val_recall: 0.9261 - val_roc_auc: 0.9752 - learning_rate: 1.0000e-05
+Epoch 55/100
+
+Epoch 55: val_pr_auc did not improve from 0.96878
+333/333 - 28s - 85ms/step - accuracy: 0.9326 - loss: 0.0496 - pr_auc: 0.9677 - precision: 0.8958 - recall: 0.9321 - roc_auc: 0.9792 - val_accuracy: 0.9095 - val_loss: 0.0710 - val_pr_auc: 0.9666 - val_precision: 0.8399 - val_recall: 0.9433 - val_roc_auc: 0.9769 - learning_rate: 1.0000e-05
+Epoch 56/100
+
+Epoch 56: val_pr_auc did not improve from 0.96878
+333/333 - 29s - 86ms/step - accuracy: 0.9318 - loss: 0.0484 - pr_auc: 0.9693 - precision: 0.8913 - recall: 0.9357 - roc_auc: 0.9802 - val_accuracy: 0.9065 - val_loss: 0.0742 - val_pr_auc: 0.9659 - val_precision: 0.8353 - val_recall: 0.9410 - val_roc_auc: 0.9767 - learning_rate: 1.0000e-05
+Epoch 57/100
+
+Epoch 57: val_pr_auc improved from 0.96878 to 0.96884, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 86ms/step - accuracy: 0.9345 - loss: 0.0478 - pr_auc: 0.9706 - precision: 0.8972 - recall: 0.9359 - roc_auc: 0.9807 - val_accuracy: 0.9047 - val_loss: 0.0723 - val_pr_auc: 0.9688 - val_precision: 0.8286 - val_recall: 0.9467 - val_roc_auc: 0.9782 - learning_rate: 1.0000e-05
+Epoch 58/100
+
+Epoch 58: val_pr_auc did not improve from 0.96884
+333/333 - 28s - 84ms/step - accuracy: 0.9334 - loss: 0.0480 - pr_auc: 0.9696 - precision: 0.8918 - recall: 0.9400 - roc_auc: 0.9805 - val_accuracy: 0.9093 - val_loss: 0.0694 - val_pr_auc: 0.9674 - val_precision: 0.8401 - val_recall: 0.9422 - val_roc_auc: 0.9773 - learning_rate: 1.0000e-05
+Epoch 59/100
+
+Epoch 59: val_pr_auc improved from 0.96884 to 0.97007, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 86ms/step - accuracy: 0.9354 - loss: 0.0468 - pr_auc: 0.9709 - precision: 0.8990 - recall: 0.9363 - roc_auc: 0.9815 - val_accuracy: 0.9126 - val_loss: 0.0654 - val_pr_auc: 0.9701 - val_precision: 0.8441 - val_recall: 0.9462 - val_roc_auc: 0.9793 - learning_rate: 1.0000e-05
+Epoch 60/100
+
+Epoch 60: val_pr_auc improved from 0.97007 to 0.97178, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 87ms/step - accuracy: 0.9355 - loss: 0.0478 - pr_auc: 0.9700 - precision: 0.9002 - recall: 0.9349 - roc_auc: 0.9807 - val_accuracy: 0.8975 - val_loss: 0.0796 - val_pr_auc: 0.9718 - val_precision: 0.8066 - val_recall: 0.9628 - val_roc_auc: 0.9805 - learning_rate: 1.0000e-05
+Epoch 61/100
+
+Epoch 61: val_pr_auc did not improve from 0.97178
+333/333 - 29s - 86ms/step - accuracy: 0.9363 - loss: 0.0464 - pr_auc: 0.9717 - precision: 0.8992 - recall: 0.9385 - roc_auc: 0.9817 - val_accuracy: 0.8979 - val_loss: 0.0765 - val_pr_auc: 0.9711 - val_precision: 0.8089 - val_recall: 0.9599 - val_roc_auc: 0.9801 - learning_rate: 1.0000e-05
+Epoch 62/100
+
+Epoch 62: val_pr_auc improved from 0.97178 to 0.97596, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 86ms/step - accuracy: 0.9387 - loss: 0.0452 - pr_auc: 0.9729 - precision: 0.9020 - recall: 0.9421 - roc_auc: 0.9826 - val_accuracy: 0.9111 - val_loss: 0.0662 - val_pr_auc: 0.9760 - val_precision: 0.8310 - val_recall: 0.9633 - val_roc_auc: 0.9833 - learning_rate: 1.0000e-05
+Epoch 63/100
+
+Epoch 63: val_pr_auc did not improve from 0.97596
+333/333 - 28s - 84ms/step - accuracy: 0.9368 - loss: 0.0457 - pr_auc: 0.9729 - precision: 0.8992 - recall: 0.9401 - roc_auc: 0.9823 - val_accuracy: 0.9076 - val_loss: 0.0690 - val_pr_auc: 0.9704 - val_precision: 0.8313 - val_recall: 0.9513 - val_roc_auc: 0.9797 - learning_rate: 1.0000e-05
+Epoch 64/100
+
+Epoch 64: val_pr_auc did not improve from 0.97596
+333/333 - 28s - 84ms/step - accuracy: 0.9379 - loss: 0.0450 - pr_auc: 0.9738 - precision: 0.9010 - recall: 0.9408 - roc_auc: 0.9828 - val_accuracy: 0.9258 - val_loss: 0.0565 - val_pr_auc: 0.9727 - val_precision: 0.8780 - val_recall: 0.9359 - val_roc_auc: 0.9811 - learning_rate: 1.0000e-05
+Epoch 65/100
+
+Epoch 65: val_pr_auc did not improve from 0.97596
+333/333 - 31s - 92ms/step - accuracy: 0.9398 - loss: 0.0444 - pr_auc: 0.9740 - precision: 0.9065 - recall: 0.9396 - roc_auc: 0.9832 - val_accuracy: 0.9019 - val_loss: 0.0738 - val_pr_auc: 0.9731 - val_precision: 0.8147 - val_recall: 0.9622 - val_roc_auc: 0.9812 - learning_rate: 1.0000e-05
+Epoch 66/100
+
+Epoch 66: val_pr_auc did not improve from 0.97596
+333/333 - 28s - 85ms/step - accuracy: 0.9404 - loss: 0.0435 - pr_auc: 0.9744 - precision: 0.9025 - recall: 0.9464 - roc_auc: 0.9839 - val_accuracy: 0.9249 - val_loss: 0.0581 - val_pr_auc: 0.9739 - val_precision: 0.8663 - val_recall: 0.9502 - val_roc_auc: 0.9821 - learning_rate: 1.0000e-05
+Epoch 67/100
+
+Epoch 67: val_pr_auc did not improve from 0.97596
+333/333 - 28s - 84ms/step - accuracy: 0.9400 - loss: 0.0445 - pr_auc: 0.9742 - precision: 0.9055 - recall: 0.9412 - roc_auc: 0.9832 - val_accuracy: 0.9253 - val_loss: 0.0579 - val_pr_auc: 0.9739 - val_precision: 0.8715 - val_recall: 0.9439 - val_roc_auc: 0.9820 - learning_rate: 1.0000e-05
+Epoch 68/100
+
+Epoch 68: val_pr_auc did not improve from 0.97596
+333/333 - 28s - 84ms/step - accuracy: 0.9401 - loss: 0.0431 - pr_auc: 0.9752 - precision: 0.9032 - recall: 0.9446 - roc_auc: 0.9841 - val_accuracy: 0.9212 - val_loss: 0.0609 - val_pr_auc: 0.9736 - val_precision: 0.8606 - val_recall: 0.9473 - val_roc_auc: 0.9817 - learning_rate: 1.0000e-05
+Epoch 69/100
+
+Epoch 69: val_pr_auc improved from 0.97596 to 0.97751, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 28s - 85ms/step - accuracy: 0.9387 - loss: 0.0443 - pr_auc: 0.9743 - precision: 0.9001 - recall: 0.9446 - roc_auc: 0.9833 - val_accuracy: 0.9047 - val_loss: 0.0731 - val_pr_auc: 0.9775 - val_precision: 0.8138 - val_recall: 0.9737 - val_roc_auc: 0.9847 - learning_rate: 1.0000e-05
+Epoch 70/100
+
+Epoch 70: val_pr_auc did not improve from 0.97751
+333/333 - 41s - 122ms/step - accuracy: 0.9395 - loss: 0.0447 - pr_auc: 0.9739 - precision: 0.9051 - recall: 0.9405 - roc_auc: 0.9831 - val_accuracy: 0.9078 - val_loss: 0.0677 - val_pr_auc: 0.9771 - val_precision: 0.8249 - val_recall: 0.9633 - val_roc_auc: 0.9841 - learning_rate: 1.0000e-05
+Epoch 71/100
+
+Epoch 71: val_pr_auc improved from 0.97751 to 0.97789, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 88ms/step - accuracy: 0.9385 - loss: 0.0441 - pr_auc: 0.9746 - precision: 0.9011 - recall: 0.9426 - roc_auc: 0.9834 - val_accuracy: 0.9078 - val_loss: 0.0700 - val_pr_auc: 0.9779 - val_precision: 0.8246 - val_recall: 0.9639 - val_roc_auc: 0.9847 - learning_rate: 1.0000e-05
+Epoch 72/100
+
+Epoch 72: val_pr_auc did not improve from 0.97789
+333/333 - 28s - 84ms/step - accuracy: 0.9416 - loss: 0.0428 - pr_auc: 0.9756 - precision: 0.9086 - recall: 0.9421 - roc_auc: 0.9845 - val_accuracy: 0.9045 - val_loss: 0.0750 - val_pr_auc: 0.9756 - val_precision: 0.8186 - val_recall: 0.9639 - val_roc_auc: 0.9831 - learning_rate: 1.0000e-05
+Epoch 73/100
+
+Epoch 73: val_pr_auc did not improve from 0.97789
+333/333 - 28s - 84ms/step - accuracy: 0.9409 - loss: 0.0431 - pr_auc: 0.9755 - precision: 0.9060 - recall: 0.9432 - roc_auc: 0.9841 - val_accuracy: 0.9157 - val_loss: 0.0657 - val_pr_auc: 0.9758 - val_precision: 0.8435 - val_recall: 0.9570 - val_roc_auc: 0.9831 - learning_rate: 1.0000e-05
+Epoch 74/100
+
+Epoch 74: val_pr_auc did not improve from 0.97789
+333/333 - 28s - 84ms/step - accuracy: 0.9428 - loss: 0.0421 - pr_auc: 0.9767 - precision: 0.9078 - recall: 0.9465 - roc_auc: 0.9850 - val_accuracy: 0.9334 - val_loss: 0.0533 - val_pr_auc: 0.9764 - val_precision: 0.8893 - val_recall: 0.9433 - val_roc_auc: 0.9836 - learning_rate: 1.0000e-05
+Epoch 75/100
+
+Epoch 75: val_pr_auc improved from 0.97789 to 0.97822, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 86ms/step - accuracy: 0.9454 - loss: 0.0411 - pr_auc: 0.9767 - precision: 0.9130 - recall: 0.9475 - roc_auc: 0.9856 - val_accuracy: 0.9187 - val_loss: 0.0602 - val_pr_auc: 0.9782 - val_precision: 0.8474 - val_recall: 0.9605 - val_roc_auc: 0.9849 - learning_rate: 1.0000e-05
+Epoch 76/100
+
+Epoch 76: val_pr_auc did not improve from 0.97822
+333/333 - 29s - 86ms/step - accuracy: 0.9442 - loss: 0.0406 - pr_auc: 0.9782 - precision: 0.9093 - recall: 0.9487 - roc_auc: 0.9859 - val_accuracy: 0.9277 - val_loss: 0.0568 - val_pr_auc: 0.9775 - val_precision: 0.8722 - val_recall: 0.9502 - val_roc_auc: 0.9842 - learning_rate: 1.0000e-05
+Epoch 77/100
+
+Epoch 77: val_pr_auc did not improve from 0.97822
+333/333 - 28s - 85ms/step - accuracy: 0.9429 - loss: 0.0412 - pr_auc: 0.9773 - precision: 0.9091 - recall: 0.9453 - roc_auc: 0.9855 - val_accuracy: 0.9181 - val_loss: 0.0654 - val_pr_auc: 0.9782 - val_precision: 0.8451 - val_recall: 0.9622 - val_roc_auc: 0.9847 - learning_rate: 1.0000e-05
+Epoch 78/100
+
+Epoch 78: val_pr_auc improved from 0.97822 to 0.97877, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 28s - 86ms/step - accuracy: 0.9433 - loss: 0.0413 - pr_auc: 0.9772 - precision: 0.9093 - recall: 0.9461 - roc_auc: 0.9855 - val_accuracy: 0.9279 - val_loss: 0.0565 - val_pr_auc: 0.9788 - val_precision: 0.8704 - val_recall: 0.9536 - val_roc_auc: 0.9853 - learning_rate: 1.0000e-05
+Epoch 79/100
+
+Epoch 79: val_pr_auc did not improve from 0.97877
+333/333 - 28s - 84ms/step - accuracy: 0.9437 - loss: 0.0409 - pr_auc: 0.9786 - precision: 0.9105 - recall: 0.9457 - roc_auc: 0.9857 - val_accuracy: 0.9306 - val_loss: 0.0583 - val_pr_auc: 0.9757 - val_precision: 0.8827 - val_recall: 0.9439 - val_roc_auc: 0.9831 - learning_rate: 1.0000e-05
+Epoch 80/100
+
+Epoch 80: val_pr_auc improved from 0.97877 to 0.97956, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 28s - 86ms/step - accuracy: 0.9456 - loss: 0.0409 - pr_auc: 0.9777 - precision: 0.9115 - recall: 0.9502 - roc_auc: 0.9857 - val_accuracy: 0.9323 - val_loss: 0.0523 - val_pr_auc: 0.9796 - val_precision: 0.8800 - val_recall: 0.9530 - val_roc_auc: 0.9858 - learning_rate: 1.0000e-05
+Epoch 81/100
+
+Epoch 81: val_pr_auc improved from 0.97956 to 0.98139, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 88ms/step - accuracy: 0.9470 - loss: 0.0398 - pr_auc: 0.9782 - precision: 0.9165 - recall: 0.9477 - roc_auc: 0.9864 - val_accuracy: 0.9328 - val_loss: 0.0525 - val_pr_auc: 0.9814 - val_precision: 0.8745 - val_recall: 0.9622 - val_roc_auc: 0.9871 - learning_rate: 1.0000e-05
+Epoch 82/100
+
+Epoch 82: val_pr_auc did not improve from 0.98139
+333/333 - 28s - 85ms/step - accuracy: 0.9458 - loss: 0.0396 - pr_auc: 0.9791 - precision: 0.9135 - recall: 0.9480 - roc_auc: 0.9866 - val_accuracy: 0.9155 - val_loss: 0.0695 - val_pr_auc: 0.9775 - val_precision: 0.8414 - val_recall: 0.9599 - val_roc_auc: 0.9841 - learning_rate: 1.0000e-05
+Epoch 83/100
+
+Epoch 83: val_pr_auc did not improve from 0.98139
+333/333 - 28s - 83ms/step - accuracy: 0.9435 - loss: 0.0402 - pr_auc: 0.9786 - precision: 0.9091 - recall: 0.9469 - roc_auc: 0.9862 - val_accuracy: 0.9253 - val_loss: 0.0614 - val_pr_auc: 0.9792 - val_precision: 0.8619 - val_recall: 0.9582 - val_roc_auc: 0.9856 - learning_rate: 1.0000e-05
+Epoch 84/100
+
+Epoch 84: val_pr_auc did not improve from 0.98139
+333/333 - 28s - 84ms/step - accuracy: 0.9456 - loss: 0.0394 - pr_auc: 0.9795 - precision: 0.9120 - recall: 0.9494 - roc_auc: 0.9868 - val_accuracy: 0.9275 - val_loss: 0.0573 - val_pr_auc: 0.9801 - val_precision: 0.8653 - val_recall: 0.9599 - val_roc_auc: 0.9862 - learning_rate: 1.0000e-05
+Epoch 85/100
+
+Epoch 85: val_pr_auc did not improve from 0.98139
+333/333 - 28s - 84ms/step - accuracy: 0.9461 - loss: 0.0396 - pr_auc: 0.9791 - precision: 0.9141 - recall: 0.9482 - roc_auc: 0.9865 - val_accuracy: 0.9190 - val_loss: 0.0660 - val_pr_auc: 0.9809 - val_precision: 0.8423 - val_recall: 0.9696 - val_roc_auc: 0.9869 - learning_rate: 1.0000e-05
+Epoch 86/100
+
+Epoch 86: val_pr_auc did not improve from 0.98139
+333/333 - 28s - 83ms/step - accuracy: 0.9469 - loss: 0.0395 - pr_auc: 0.9787 - precision: 0.9177 - recall: 0.9459 - roc_auc: 0.9866 - val_accuracy: 0.9231 - val_loss: 0.0643 - val_pr_auc: 0.9797 - val_precision: 0.8564 - val_recall: 0.9599 - val_roc_auc: 0.9857 - learning_rate: 1.0000e-05
+Epoch 87/100
+
+Epoch 87: val_pr_auc did not improve from 0.98139
+333/333 - 28s - 85ms/step - accuracy: 0.9462 - loss: 0.0405 - pr_auc: 0.9781 - precision: 0.9159 - recall: 0.9461 - roc_auc: 0.9860 - val_accuracy: 0.9148 - val_loss: 0.0661 - val_pr_auc: 0.9803 - val_precision: 0.8351 - val_recall: 0.9685 - val_roc_auc: 0.9862 - learning_rate: 1.0000e-05
+Epoch 88/100
+
+Epoch 88: val_pr_auc improved from 0.98139 to 0.98270, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 87ms/step - accuracy: 0.9450 - loss: 0.0393 - pr_auc: 0.9794 - precision: 0.9136 - recall: 0.9457 - roc_auc: 0.9868 - val_accuracy: 0.9279 - val_loss: 0.0556 - val_pr_auc: 0.9827 - val_precision: 0.8602 - val_recall: 0.9691 - val_roc_auc: 0.9881 - learning_rate: 1.0000e-05
+Epoch 89/100
+
+Epoch 89: val_pr_auc did not improve from 0.98270
+333/333 - 28s - 84ms/step - accuracy: 0.9466 - loss: 0.0386 - pr_auc: 0.9802 - precision: 0.9136 - recall: 0.9503 - roc_auc: 0.9872 - val_accuracy: 0.9433 - val_loss: 0.0466 - val_pr_auc: 0.9818 - val_precision: 0.9034 - val_recall: 0.9536 - val_roc_auc: 0.9875 - learning_rate: 1.0000e-05
+Epoch 90/100
+
+Epoch 90: val_pr_auc did not improve from 0.98270
+333/333 - 28s - 84ms/step - accuracy: 0.9478 - loss: 0.0391 - pr_auc: 0.9791 - precision: 0.9181 - recall: 0.9481 - roc_auc: 0.9869 - val_accuracy: 0.9385 - val_loss: 0.0513 - val_pr_auc: 0.9811 - val_precision: 0.8928 - val_recall: 0.9536 - val_roc_auc: 0.9870 - learning_rate: 1.0000e-05
+Epoch 91/100
+
+Epoch 91: val_pr_auc improved from 0.98270 to 0.98293, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 28s - 85ms/step - accuracy: 0.9479 - loss: 0.0376 - pr_auc: 0.9810 - precision: 0.9176 - recall: 0.9491 - roc_auc: 0.9879 - val_accuracy: 0.9341 - val_loss: 0.0533 - val_pr_auc: 0.9829 - val_precision: 0.8745 - val_recall: 0.9662 - val_roc_auc: 0.9883 - learning_rate: 1.0000e-05
+Epoch 92/100
+
+Epoch 92: val_pr_auc improved from 0.98293 to 0.98438, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 86ms/step - accuracy: 0.9467 - loss: 0.0395 - pr_auc: 0.9797 - precision: 0.9134 - recall: 0.9507 - roc_auc: 0.9867 - val_accuracy: 0.9328 - val_loss: 0.0537 - val_pr_auc: 0.9844 - val_precision: 0.8677 - val_recall: 0.9725 - val_roc_auc: 0.9893 - learning_rate: 1.0000e-05
+Epoch 93/100
+
+Epoch 93: val_pr_auc improved from 0.98438 to 0.98524, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 29s - 87ms/step - accuracy: 0.9487 - loss: 0.0384 - pr_auc: 0.9803 - precision: 0.9183 - recall: 0.9505 - roc_auc: 0.9873 - val_accuracy: 0.9354 - val_loss: 0.0500 - val_pr_auc: 0.9852 - val_precision: 0.8742 - val_recall: 0.9708 - val_roc_auc: 0.9900 - learning_rate: 1.0000e-05
+Epoch 94/100
+
+Epoch 94: val_pr_auc did not improve from 0.98524
+333/333 - 28s - 85ms/step - accuracy: 0.9493 - loss: 0.0371 - pr_auc: 0.9819 - precision: 0.9170 - recall: 0.9536 - roc_auc: 0.9882 - val_accuracy: 0.9376 - val_loss: 0.0502 - val_pr_auc: 0.9851 - val_precision: 0.8783 - val_recall: 0.9714 - val_roc_auc: 0.9900 - learning_rate: 1.0000e-05
+Epoch 95/100
+
+Epoch 95: val_pr_auc did not improve from 0.98524
+333/333 - 28s - 84ms/step - accuracy: 0.9501 - loss: 0.0369 - pr_auc: 0.9814 - precision: 0.9163 - recall: 0.9568 - roc_auc: 0.9883 - val_accuracy: 0.9321 - val_loss: 0.0553 - val_pr_auc: 0.9834 - val_precision: 0.8690 - val_recall: 0.9685 - val_roc_auc: 0.9887 - learning_rate: 1.0000e-05
+Epoch 96/100
+
+Epoch 96: val_pr_auc improved from 0.98524 to 0.98630, saving model to /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/best_model.keras
+333/333 - 28s - 85ms/step - accuracy: 0.9506 - loss: 0.0376 - pr_auc: 0.9811 - precision: 0.9206 - recall: 0.9531 - roc_auc: 0.9878 - val_accuracy: 0.9314 - val_loss: 0.0510 - val_pr_auc: 0.9863 - val_precision: 0.8628 - val_recall: 0.9759 - val_roc_auc: 0.9906 - learning_rate: 1.0000e-05
+Epoch 97/100
+
+Epoch 97: val_pr_auc did not improve from 0.98630
+333/333 - 28s - 84ms/step - accuracy: 0.9499 - loss: 0.0364 - pr_auc: 0.9824 - precision: 0.9199 - recall: 0.9519 - roc_auc: 0.9887 - val_accuracy: 0.9345 - val_loss: 0.0562 - val_pr_auc: 0.9829 - val_precision: 0.8778 - val_recall: 0.9628 - val_roc_auc: 0.9880 - learning_rate: 1.0000e-05
+Epoch 98/100
+
+Epoch 98: val_pr_auc did not improve from 0.98630
+333/333 - 28s - 84ms/step - accuracy: 0.9506 - loss: 0.0357 - pr_auc: 0.9829 - precision: 0.9205 - recall: 0.9532 - roc_auc: 0.9890 - val_accuracy: 0.9253 - val_loss: 0.0611 - val_pr_auc: 0.9859 - val_precision: 0.8500 - val_recall: 0.9771 - val_roc_auc: 0.9903 - learning_rate: 1.0000e-05
+Epoch 99/100
+
+Epoch 99: val_pr_auc did not improve from 0.98630
+333/333 - 28s - 85ms/step - accuracy: 0.9486 - loss: 0.0372 - pr_auc: 0.9816 - precision: 0.9180 - recall: 0.9504 - roc_auc: 0.9881 - val_accuracy: 0.9244 - val_loss: 0.0589 - val_pr_auc: 0.9847 - val_precision: 0.8497 - val_recall: 0.9748 - val_roc_auc: 0.9894 - learning_rate: 1.0000e-05
+Epoch 100/100
+
+Epoch 100: val_pr_auc did not improve from 0.98630
+333/333 - 28s - 85ms/step - accuracy: 0.9498 - loss: 0.0363 - pr_auc: 0.9819 - precision: 0.9198 - recall: 0.9518 - roc_auc: 0.9887 - val_accuracy: 0.9299 - val_loss: 0.0536 - val_pr_auc: 0.9860 - val_precision: 0.8601 - val_recall: 0.9754 - val_roc_auc: 0.9904 - learning_rate: 1.0000e-05
+Restoring model weights from the end of the best epoch: 96.
+[INFO] Training complete. Using best weights restored by EarlyStopping.
+
+======================================================================
+[STEP] Evaluating BEST KERAS Model (Float32)...
+======================================================================
+[INFO] Optimizing Keras threshold on Validation Set...
+72/72 ━━━━━━━━━━━━━━━━━━━━ 5s 60ms/step
+[OPTIMIZATION] Best Keras threshold: 0.700 (Max Val F1: 0.9472)
+[INFO] Evaluating Keras model on Test Set...
+72/72 ━━━━━━━━━━━━━━━━━━━━ 3s 43ms/step
+
+======================================================================
+    FINAL KERAS Model Test Set Report (Threshold: 0.700)
+======================================================================
+              precision    recall  f1-score   support
+
+Non-Chainsaw       0.96      0.96      0.96      2820
+    Chainsaw       0.94      0.93      0.93      1746
+
+    accuracy                           0.95      4566
+   macro avg       0.95      0.95      0.95      4566
+weighted avg       0.95      0.95      0.95      4566
+
+======================================================================
+
+[INFO] Saved final Keras model to: /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/final_model.keras
+
+
+======================================================================
+[STEP] Converting to Float16 TFLite...
+======================================================================
+Saved artifact at '/tmp/tmptrdivbmu'. The following endpoints are available:
+
+* Endpoint 'serve'
+  args_0 (POSITIONAL_ONLY): TensorSpec(shape=(None, 16000), dtype=tf.float32, name='input_audio')
+Output Type:
+  TensorSpec(shape=(None, 1), dtype=tf.float32, name=None)
+Captures:
+  136489718032400: TensorSpec(shape=(512,), dtype=tf.float32, name=None)
+  136489565976336: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489565975568: TensorSpec(shape=(2,), dtype=tf.int32, name=None)
+  136489229567568: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229570256: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229570448: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229569680: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229568912: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229569104: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229571024: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229570832: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229569872: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229571408: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229570640: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229571600: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229572944: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229571792: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229573328: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229572560: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229572176: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229573136: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229573904: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229567952: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229569296: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229573712: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229572368: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229574864: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489565977872: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229575440: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229575632: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229575056: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229574480: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229575248: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229572752: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229573520: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229574672: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229576592: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229576976: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229577168: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229576208: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229576784: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229577744: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229578128: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229578320: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229577360: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229577936: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229578896: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229576400: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229578512: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229578704: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229575824: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229579856: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229579280: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229579472: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229579664: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229576016: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229580816: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229580240: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229580432: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229580624: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229577552: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229581776: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229581200: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229581392: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229579088: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229581008: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229582160: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229581968: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229042704: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229581584: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229580048: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229042896: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229041936: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229041744: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229042320: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229043856: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229043280: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229043472: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229043664: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229043088: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229044816: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229044240: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229042512: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229045584: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229045008: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229045968: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229044432: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229042128: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229045776: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229046544: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229045200: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229044048: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229046352: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229044624: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229047504: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229046928: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229047120: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229047312: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229045392: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229048464: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229047888: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229046160: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229049232: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229048656: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229049616: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229048080: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229046736: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229049424: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229050192: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229048848: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229047696: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229050000: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229048272: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229051152: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229050576: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229050768: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229050960: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229049040: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229052112: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229051536: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229049808: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229052880: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229052304: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229053264: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229051728: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229050384: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229053072: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229053840: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229052496: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229051344: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229053648: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229051920: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229054800: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229054224: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229054416: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229054608: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229052688: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229055760: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229055184: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229053456: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229056528: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229055952: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229056912: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229055376: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229054032: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229056720: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229057488: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229056144: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229055568: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229057680: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229054992: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229057872: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229057296: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395883536: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395882960: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229056336: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229057104: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395882576: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395883344: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395884688: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395884112: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395885072: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395883728: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395882768: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395884880: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395885648: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395884304: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395883152: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395885456: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395883920: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395886608: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395886032: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395886224: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395886416: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395884496: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395887568: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395886992: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395885264: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395888336: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395887760: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395888720: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395887184: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395885840: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395888528: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395889296: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395887952: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395886800: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395889104: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395887376: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395890256: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395889680: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395889872: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395890064: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395888144: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395891216: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395890640: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395888912: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395891984: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395891408: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395891792: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395892752: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395890448: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395889488: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395893328: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395892176: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395892944: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395893136: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395891600: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395894288: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395894864: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395895056: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395894480: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395893712: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395895440: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395895248: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395895632: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395896208: TensorSpec(shape=(), dtype=tf.resource, name=None)
+[INFO] Saved Float16 TFLite model to: /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/model_quant_f16.tflite
+
+======================================================================
+[STEP] Evaluating Float16 TFLite Model...
+======================================================================
+[INFO] Optimizing Float16 threshold on Validation Set...
+Optimizing Float16 Threshold: 100%|██████████| 4566/4566 [16:02<00:00,  4.75it/s]
+[OPTIMIZATION] Best Float16 threshold: 0.720 (Max Val F1: 0.9467)
+[INFO] Using a random subset of 500 samples for TFLite test evaluation.
+[INFO] Evaluating Float16 TFLite model on 500 Test Samples...
+TFLite Float16 Test: 100%|██████████| 500/500 [01:46<00:00,  4.70it/s]
+
+======================================================================
+    FINAL Float16 TFLite Model Test Report (Threshold: 0.720)
+    (Evaluated on 500 samples)
+======================================================================
+    Accuracy:  0.9480
+    F1-Score:  0.9270
+    Precision: 0.9322
+    Recall:    0.9218
+----------------------------------------------------------------------
+    Avg. Inference Time: 211.92 ms
+    Model Size:          2.04 MB
+======================================================================
+
+Float16 Classification Report:
+
+              precision    recall  f1-score   support
+
+Non-Chainsaw       0.96      0.96      0.96       321
+    Chainsaw       0.93      0.92      0.93       179
+
+    accuracy                           0.95       500
+   macro avg       0.94      0.94      0.94       500
+weighted avg       0.95      0.95      0.95       500
+
+======================================================================
+
+
+======================================================================
+[STEP] Converting to Hybrid/Dynamic Range TFLite...
+======================================================================
+Saved artifact at '/tmp/tmp9fz2nfrn'. The following endpoints are available:
+
+* Endpoint 'serve'
+  args_0 (POSITIONAL_ONLY): TensorSpec(shape=(None, 16000), dtype=tf.float32, name='input_audio')
+Output Type:
+  TensorSpec(shape=(None, 1), dtype=tf.float32, name=None)
+Captures:
+  136489718032400: TensorSpec(shape=(512,), dtype=tf.float32, name=None)
+  136489565976336: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489565975568: TensorSpec(shape=(2,), dtype=tf.int32, name=None)
+  136489229567568: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229570256: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229570448: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229569680: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229568912: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229569104: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229571024: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229570832: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229569872: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229571408: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229570640: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229571600: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229572944: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229571792: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229573328: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229572560: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229572176: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229573136: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229573904: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229567952: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229569296: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229573712: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229572368: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229574864: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489565977872: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229575440: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229575632: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229575056: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229574480: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229575248: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229572752: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229573520: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229574672: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229576592: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229576976: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229577168: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229576208: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229576784: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229577744: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229578128: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229578320: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229577360: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229577936: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229578896: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229576400: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229578512: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229578704: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229575824: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229579856: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229579280: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229579472: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229579664: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229576016: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229580816: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229580240: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229580432: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229580624: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229577552: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229581776: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229581200: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229581392: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229579088: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229581008: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229582160: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229581968: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229042704: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229581584: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229580048: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229042896: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229041936: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229041744: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229042320: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229043856: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229043280: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229043472: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229043664: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229043088: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229044816: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229044240: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229042512: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229045584: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229045008: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229045968: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229044432: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229042128: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229045776: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229046544: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229045200: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229044048: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229046352: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229044624: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229047504: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229046928: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229047120: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229047312: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229045392: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229048464: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229047888: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229046160: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229049232: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229048656: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229049616: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229048080: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229046736: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229049424: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229050192: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229048848: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229047696: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229050000: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229048272: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229051152: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229050576: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229050768: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229050960: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229049040: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229052112: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229051536: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229049808: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229052880: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229052304: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229053264: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229051728: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229050384: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229053072: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229053840: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229052496: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229051344: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229053648: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229051920: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229054800: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229054224: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229054416: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229054608: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229052688: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229055760: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229055184: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229053456: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229056528: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229055952: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229056912: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229055376: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229054032: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229056720: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229057488: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229056144: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229055568: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229057680: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229054992: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229057872: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229057296: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395883536: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395882960: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229056336: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136489229057104: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395882576: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395883344: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395884688: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395884112: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395885072: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395883728: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395882768: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395884880: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395885648: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395884304: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395883152: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395885456: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395883920: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395886608: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395886032: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395886224: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395886416: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395884496: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395887568: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395886992: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395885264: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395888336: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395887760: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395888720: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395887184: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395885840: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395888528: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395889296: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395887952: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395886800: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395889104: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395887376: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395890256: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395889680: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395889872: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395890064: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395888144: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395891216: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395890640: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395888912: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395891984: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395891408: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395891792: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395892752: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395890448: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395889488: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395893328: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395892176: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395892944: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395893136: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395891600: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395894288: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395894864: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395895056: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395894480: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395893712: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395895440: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395895248: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395895632: TensorSpec(shape=(), dtype=tf.resource, name=None)
+  136488395896208: TensorSpec(shape=(), dtype=tf.resource, name=None)
+[INFO] Saved Hybrid TFLite model to: /content/drive/MyDrive/Thesis Final/dataset/improved_dataset/nov10_thesis_trained_models/model_quant_hybrid.tflite
+
+======================================================================
+[STEP] Evaluating Hybrid TFLite Model...
+======================================================================
+[INFO] Optimizing Hybrid threshold on Validation Set...
+Optimizing Hybrid Threshold: 100%|██████████| 4566/4566 [20:42<00:00,  3.67it/s]
+[OPTIMIZATION] Best Hybrid threshold: 0.960 (Max Val F1: 0.7988)
+[INFO] Using a random subset of 500 samples for TFLite test evaluation.
+[INFO] Evaluating Hybrid TFLite model on 500 Test Samples...
+TFLite Hybrid Test: 100%|██████████| 500/500 [02:16<00:00,  3.67it/s]
+======================================================================
+    FINAL Hybrid TFLite Model Test Report (Threshold: 0.960)
+    (Evaluated on 500 samples)
+======================================================================
+    Accuracy:  0.8320
+    F1-Score:  0.7717
+    Precision: 0.7474
+    Recall:    0.7978
+----------------------------------------------------------------------
+    Avg. Inference Time: 271.27 ms
+    Model Size:          1.19 MB
+======================================================================
+
+Hybrid Classification Report:
+
+              precision    recall  f1-score   support
+
+Non-Chainsaw       0.88      0.85      0.87       322
+    Chainsaw       0.75      0.80      0.77       178
+
+    accuracy                           0.83       500
+   macro avg       0.82      0.82      0.82       500
+weighted avg       0.84      0.83      0.83       500
+
+======================================================================
+
+
+
+======================================================================
+    FINAL MODEL PERFORMANCE SUMMARY
+======================================================================
+| Model            |   Accuracy |   F1-Score |   Precision |   Recall |   Size (MB) | Latency (ms)       |
+|:-----------------|-----------:|-----------:|------------:|---------:|------------:|:-------------------|
+| Keras (Float32)  |     0.9494 |     0.9338 |      0.9351 |   0.9324 |     11.6221 | N/A                |
+| TFLite (Float16) |     0.9480 |     0.9270 |      0.9322 |   0.9218 |      2.0410 | 211.92198804800685 |
+| TFLite (Hybrid)  |     0.8320 |     0.7717 |      0.7474 |   0.7978 |      1.1864 | 271.2696889420022  |
+
+✅ Script completed successfully.

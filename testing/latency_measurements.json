@@ -1,0 +1,102 @@
+[
+  {
+    "test_number": 1,
+    "timestamp_recorded": "2025-11-27T14:50:45.313643",
+    "inference_ms": 30.53,
+    "accumulation_ms": 969.44,
+    "edge_total_ms": 969.44,
+    "backend_processing_ms": 258.98,
+    "frontend_render_ms": 0.3,
+    "backend_to_display_ms": 4.03
+  },
+  {
+    "test_number": 2,
+    "timestamp_recorded": "2025-11-27T14:51:46.571623",
+    "inference_ms": 30.8,
+    "accumulation_ms": 902.65,
+    "edge_total_ms": 902.65,
+    "backend_processing_ms": 208.0,
+    "frontend_render_ms": 0.2,
+    "backend_to_display_ms": 2.54
+  },
+  {
+    "test_number": 3,
+    "timestamp_recorded": "2025-11-27T14:56:01.098833",
+    "inference_ms": 32.28,
+    "accumulation_ms": 1971.02,
+    "edge_total_ms": 1971.02,
+    "backend_processing_ms": 205.69,
+    "frontend_render_ms": 0.1,
+    "backend_to_display_ms": 8.83
+  },
+  {
+    "test_number": 4,
+    "timestamp_recorded": "2025-11-27T15:11:14.209399",
+    "inference_ms": 29.66,
+    "accumulation_ms": 2945.56,
+    "edge_total_ms": 2945.56,
+    "backend_processing_ms": 207.56,
+    "frontend_render_ms": 0.2,
+    "backend_to_display_ms": 6.82
+  },
+  {
+    "test_number": 5,
+    "timestamp_recorded": "2025-11-27T15:12:29.752496",
+    "inference_ms": 32.93,
+    "accumulation_ms": 4003.6,
+    "edge_total_ms": 4003.6,
+    "backend_processing_ms": 195.84,
+    "frontend_render_ms": 0.1,
+    "backend_to_display_ms": 2.53
+  },
+  {
+    "test_number": 6,
+    "timestamp_recorded": "2025-11-27T15:13:30.491918",
+    "inference_ms": 32.92,
+    "accumulation_ms": 1971.03,
+    "edge_total_ms": 1971.03,
+    "backend_processing_ms": 216.79,
+    "frontend_render_ms": 0.2,
+    "backend_to_display_ms": 4.69
+  },
+  {
+    "test_number": 7,
+    "timestamp_recorded": "2025-11-27T15:14:19.744446",
+    "inference_ms": 30.84,
+    "accumulation_ms": 896.33,
+    "edge_total_ms": 896.33,
+    "backend_processing_ms": 220.65,
+    "frontend_render_ms": 0.6,
+    "backend_to_display_ms": 2.84
+  },
+  {
+    "test_number": 8,
+    "timestamp_recorded": "2025-11-27T15:15:16.558205",
+    "inference_ms": 33.1,
+    "accumulation_ms": 1921.21,
+    "edge_total_ms": 1921.21,
+    "backend_processing_ms": 206.79,
+    "frontend_render_ms": 0.1,
+    "backend_to_display_ms": 5.41
+  },
+  {
+    "test_number": 9,
+    "timestamp_recorded": "2025-11-27T15:16:06.131852",
+    "inference_ms": 31.0,
+    "accumulation_ms": 1916.86,
+    "edge_total_ms": 1916.86,
+    "backend_processing_ms": 206.86,
+    "frontend_render_ms": 0.2,
+    "backend_to_display_ms": 6.06
+  },
+  {
+    "test_number": 10,
+    "timestamp_recorded": "2025-11-27T15:17:35.359556",
+    "inference_ms": 30.41,
+    "accumulation_ms": 1970.37,
+    "edge_total_ms": 1970.37,
+    "backend_processing_ms": 197.91,
+    "frontend_render_ms": 0.2,
+    "backend_to_display_ms": 15.36
+  }
+]

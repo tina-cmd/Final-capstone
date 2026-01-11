@@ -1,0 +1,383 @@
+Chapter 3: Methodology and Conceptual Framework
+3.1 Introduction
+What to include:
+Brief overview of the chapter's purpose: to present the conceptual framework, system architecture, and development methodology.
+Mention that this chapter explains how each objective from Chapter 1 will be implemented.
+State that the methodology follows a prototype development approach suitable for capstone projects with resource constraints.
+Length: 1 page
+
+3.2 Conceptual Framework
+What to include:
+3.2.1 Overall System Concept
+Present a high-level conceptual diagram showing the complete system flow:
+Input Layer: Microphone → Audio capture
+Processing Layer: Raspberry Pi 4 B (preprocessing + MobileNetV3-Small inference)
+Communication Layer: WiFi → FastAPI Backend
+Data Layer: Supabase Database
+Presentation Layer: React Vite Dashboard (SSE for real-time updates)
+3.2.2 Justification of Framework
+Explain why this architecture suits your prototype:
+Edge inference reduces latency and bandwidth needs.​
+FastAPI provides secure, RESTful API layer between Pi and database.
+SSE is optimal for unidirectional server-to-client updates (justify why not WebSocket below).​
+React Vite offers fast development and modern UI capabilities.
+3.2.3 Context Diagram
+Include a Context Diagram showing:
+System boundary (your prototype)
+External entities: User, Raspberry Pi Edge Device, External Power Source
+Data flows: Audio input → Detection output → Dashboard display
+Length: 3-4 pages
+
+3.3 System Architecture and Design
+What to include:
+3.3.1 System Architecture Diagram
+Detailed multi-layer architecture diagram showing:
+Hardware Layer: RPi 4 B (4GB RAM), USB microphone, WiFi module, power outlet
+Edge AI Layer: TensorFlow Lite runtime, MobileNetV3-Small (quantized FP16), preprocessing pipeline
+Backend Layer: FastAPI server, authentication/security middleware
+Database Layer: Supabase (PostgreSQL), real-time subscriptions
+Frontend Layer: React Vite, SSE client, mapping library (if used)
+3.3.2 Hardware Design
+Raspberry Pi 4 B Specifications:
+4GB RAM, quad-core processor
+WiFi 802.11ac for network connectivity
+USB microphone specifications
+Power requirements: Direct AC outlet (limitation: no battery backup)
+Deployment Configuration: Indoor/controlled environment setup
+3.3.3 Software Architecture
+A. Edge Device (Raspberry Pi)
+Operating System: Raspberry Pi OS (or Ubuntu)
+Audio capture: PyAudio or ALSA
+Preprocessing: Librosa for Mel spectrogram generation
+Model runtime: TensorFlow Lite (FP16 quantized MobileNetV3-Small)
+Communication: HTTP client to FastAPI backend
+B. Backend (FastAPI)
+Purpose: Secure intermediary between edge device and database
+Key features:
+Authentication/API key validation
+Rate limiting
+Data validation and sanitization
+Database write operations
+Why FastAPI: High performance, automatic API documentation, async support
+C. Database (Supabase)
+PostgreSQL database with real-time capabilities
+Schema design (to be detailed in ERD section 3.3.4)
+Row-level security policies
+Real-time subscriptions for dashboard updates
+D. Frontend (React Vite)
+Modern React framework with fast build times
+SSE client implementation for real-time updates
+Dashboard components: detection list, statistics, mapping (if included)
+Responsive design for multiple devices
+3.3.4 Database Design (ERD)
+Include Entity Relationship Diagram showing:
+Entities:
+Detections
+detection_id (PK)
+timestamp
+confidence_score
+audio_file_path (optional)
+device_id (FK)
+location (optional: lat/long)
+status (pending/verified/false_positive)
+Devices
+device_id (PK)
+device_name
+location
+last_active
+status (online/offline)
+Users (if authentication included)
+user_id (PK)
+username
+email
+role
+Relationships:
+One Device → Many Detections
+One User → Many Detections (if verification feature exists)
+ERD Notation: Use crow's foot notation or UML notation
+3.3.5 Communication Protocol Design
+SSE vs WebSocket Justification:
+Why SSE was chosen:
+System requires unidirectional communication (server → client only)​
+Dashboard only needs to receive detection updates, not send continuous data​
+SSE provides automatic reconnection with built-in event ID tracking​
+Simpler implementation with native browser EventSource API​
+Lower overhead for server-push scenarios compared to WebSocket​
+HTTP/2 compatibility allows multiple SSE streams over single connection​
+Why WebSocket would be overkill:
+WebSocket provides bidirectional communication, but client-to-server is handled via REST API calls (infrequent)​
+Added complexity of WebSocket protocol not justified for one-way updates​
+SSE sufficient for notification streaming, live dashboards, and real-time feeds​
+Communication Flow Diagram:
+text
+Raspberry Pi → HTTP POST → FastAPI → Supabase (insert)
+                                          ↓
+                                    Trigger event
+                                          ↓
+                                    FastAPI SSE endpoint
+                                          ↓
+                                    React Dashboard (EventSource)
+
+Length: 6-8 pages
+
+3.4 Development Methodology and Timeline
+What to include:
+3.4.1 Development Approach
+Iterative Prototype Development:
+Phase 1: Model selection and fine-tuning
+Phase 2: Edge device implementation
+Phase 3: Backend and database setup
+Phase 4: Dashboard development
+Phase 5: Integration and testing
+Phase 6: Documentation and paper writing
+3.4.2 Project Timeline (Gantt Chart)
+Include a Gantt Chart showing:
+Development Activities:
+Task
+Week 1-2
+Week 3-4
+Week 5-6
+Week 7-8
+Week 9-10
+Week 11-12
+Literature Review
+████
+████
+
+
+
+
+
+
+
+
+Model Fine-tuning
+
+
+████
+████
+
+
+
+
+
+
+RPi Setup & Testing
+
+
+
+
+████
+████
+
+
+
+
+Backend Development
+
+
+
+
+████
+████
+
+
+
+
+Frontend Development
+
+
+
+
+
+
+████
+████
+
+
+Integration Testing
+
+
+
+
+
+
+
+
+████
+
+
+Paper Writing
+
+
+████
+████
+████
+████
+████
+Final Documentation
+
+
+
+
+
+
+
+
+
+
+████
+
+Paper Writing Activities:
+Task
+Week 3-4
+Week 5-6
+Week 7-8
+Week 9-10
+Week 11-12
+Chapter 1 (Intro)
+████
+
+
+
+
+
+
+
+
+Chapter 2 (RRL)
+████
+████
+
+
+
+
+
+
+Chapter 3 (Method)
+
+
+████
+████
+
+
+
+
+Chapter 4 (Results)
+
+
+
+
+
+
+████
+
+
+Chapter 5 (Conclusion)
+
+
+
+
+
+
+████
+
+
+Revisions & Defense Prep
+
+
+
+
+
+
+
+
+████
+
+Length: 2-3 pages
+
+3.5 Implementation Plan for Each Objective
+What to include:
+3.5.1 Objective 1: Fine-tune and Deploy AI Model on Raspberry Pi
+Steps:
+Data Preparation:
+Collect/acquire chainsaw sound dataset
+Augment with background noise and variations
+Split into training/validation/test sets
+Model Fine-tuning:
+Load pre-trained MobileNetV3-Small
+Configure for audio classification (adapt final layers)
+Fine-tune on chainsaw dataset using TensorFlow
+Monitor accuracy and loss metrics
+Model Optimization:
+Apply FP16 quantization (justify: maintains accuracy better than INT8 for audio)
+Convert to TensorFlow Lite format
+Test inference speed on RPi 4 B
+Deployment on Raspberry Pi:
+Install TensorFlow Lite runtime
+Implement audio preprocessing pipeline (Mel spectrogram generation)
+Create inference script with continuous monitoring
+Test detection accuracy and latency
+Expected Outcome: Functional edge device detecting chainsaw sounds with >85% accuracy and <2s latency
+3.5.2 Objective 2: Develop Web Dashboard with Real-time Updates
+Steps:
+Database Setup:
+Configure Supabase project
+Implement ERD schema (see 3.3.4)
+Set up row-level security policies
+Create indexes for query optimization
+Backend Development (FastAPI):
+Implement REST endpoints:
+POST /detections (from Raspberry Pi)
+GET /detections (for dashboard)
+Add authentication middleware
+Implement SSE endpoint for real-time streaming
+Add logging and error handling
+Frontend Development (React Vite):
+Set up project structure
+Implement SSE client using EventSource API
+Create dashboard components:
+Real-time detection feed
+Statistics/charts (detection count, timeline)
+Optional: Interactive map with detection markers
+Add filtering and search capabilities
+Implement responsive design
+Integration:
+Connect RPi to FastAPI backend via WiFi
+Test end-to-end data flow
+Verify real-time updates in dashboard
+Expected Outcome: Functional web dashboard displaying detections within 1-3 seconds of occurrence
+3.5.3 Objective 3: Evaluate System Performance
+Evaluation Metrics:
+Model Performance:
+Accuracy before and after fine-tuning
+Precision, recall, F1-score
+Confusion matrix
+System Performance:
+Detection latency (audio → dashboard display)
+Inference time on Raspberry Pi
+Network transmission time
+Dashboard update responsiveness
+Usability:
+Dashboard interface clarity
+Ease of interpretation
+(Optional) User feedback via survey
+Testing Methodology:
+Controlled testing with known audio samples
+Simulated deployment scenarios
+Edge case testing (noisy environments, similar sounds)
+Stress testing (continuous operation duration)
+Data Collection:
+Automated logging of detection events
+Timestamp tracking at each system stage
+Performance metrics dashboard
+Length: 4-5 pages
+
+3.6 System Limitations and Constraints
+What to include:
+Power Dependency: RPi requires AC outlet; no battery backup limits true remote deployment
+Network Dependency: Requires stable WiFi; cannot operate in areas without WiFi coverage (LoRaWAN not implemented due to budget constraints)
+Single Device: Prototype scale with one edge device; does not demonstrate distributed network capabilities
+Controlled Environment: Indoor/semi-outdoor testing only; not validated in harsh forest conditions
+Processing Constraints: 4GB RAM limits batch processing capabilities
+Length: 1 page

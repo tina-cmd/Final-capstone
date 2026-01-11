@@ -1,0 +1,491 @@
+CHAPTER 3. METHODOLOGY
+
+
+3.1 Introduction
+
+This chapter presents the comprehensive methodology employed in developing the prototype chainsaw detection system that integrates Edge AI inference with real-time web dashboard visualization. The methodology addresses the specific objectives outlined in Chapter 1 through systematic prototype development approach suitable for capstone-level research within resource and time constraints. This chapter details the conceptual framework establishing theoretical foundations for system architecture, complete system design spanning hardware and software components, development methodology including timeline and iterative implementation phases, and specific implementation strategies for achieving each research objective.
+
+The prototype system demonstrates feasibility of deploying deep learning models on resource-constrained edge hardware for acoustic event detection, implementing secure backend infrastructure for data management, and developing responsive web dashboards for real-time visualization—all using accessible open-source technologies within controlled testing environments. While designed for WiFi-enabled indoor operation rather than remote forest deployment, the documented architecture provides valuable reference for understanding system integration challenges and technology selection considerations applicable to field-deployable implementations.
+
+The methodology follows iterative prototype development approach emphasizing practical implementation over theoretical optimization, reflecting pragmatic constraints of capstone research including limited budget for hardware procurement, prototype-level power infrastructure using commercially available powerbanks, standard WiFi network connectivity rather than long-range communication technologies, and single-device deployment scope enabling detailed system validation without distributed network complexity. Each methodological section explicitly acknowledges prototype limitations while documenting integration approaches transferable to operational deployments through adaptation of communication technologies, power systems, and environmental hardening exceeding current scope.
+
+
+3.2 Conceptual Framework
+
+3.2.1 Overall System Concept
+
+The prototype system architecture implements multi-tier design integrating sensing, processing, communication, storage, and visualization components into cohesive workflow enabling real-time chainsaw detection with minimal end-to-end latency. The conceptual framework organizes system components into five distinct layers representing functional separation of concerns while maintaining efficient data flow from audio acquisition through user notification.
+
+The Input Layer captures audio signals through INMP441 I2S MEMS microphone connected to Raspberry Pi 4 Model B via GPIO pins, providing digital audio stream at 16 kHz sampling rate suitable for acoustic event detection. The I2S interface eliminates analog-to-digital conversion overhead while maintaining signal integrity across short cable distances within the edge device enclosure.
+
+The Processing Layer executes on Raspberry Pi 4 Model B equipped with quad-core ARM Cortex-A72 processor and 4GB RAM, implementing complete audio preprocessing pipeline and AI inference using TensorFlow Lite runtime with float16 quantization. This layer transforms raw audio waveforms into Mel spectrogram representations, executes MobileNetV3-Small convolutional neural network classification, and generates detection events when chainsaw sounds exceed confidence threshold. Edge inference minimizes latency compared to cloud-based approaches while enabling continued operation during temporary network disruptions.
+
+The Communication Layer transmits detection events from Raspberry Pi edge device to backend server via WiFi connectivity using HTTP POST requests encapsulating detection metadata including timestamp, confidence score, and device identifier. WiFi networking provides sufficient bandwidth and reliability for controlled indoor testing environments while representing acknowledged limitation for remote forest deployment where LoRaWAN, cellular, or satellite communication would be required.
+
+The Data Layer implements local PostgreSQL database hosted on development laptop providing persistent storage for detection records, device registration information, and user account data with normalized schema design ensuring referential integrity. Database schema employs separate roles and users tables following third normal form principles, with security-defined RPC functions encapsulating all data operations preventing SQL injection vulnerabilities while enforcing business logic constraints.
+
+The Presentation Layer delivers React TypeScript Vite web dashboard accessible through standard web browsers, establishing Server-Sent Events connection to backend for real-time detection notifications. Dashboard components visualize detection events through interactive tables, optional map displays showing device locations, and statistical summaries enabling rapid situational awareness for monitoring personnel.
+
+3.2.2 Framework Justification
+
+The multi-tier architecture provides optimal balance between system performance, development complexity, and operational feasibility for prototype implementation within capstone constraints while demonstrating principles applicable to field-deployable systems.
+
+Edge inference architecture reduces end-to-end detection latency by eliminating network round-trip delays inherent in cloud-based processing, with audio classification occurring within milliseconds on local hardware compared to seconds required for cloud transmission and response. Andreadis et al. (2021) demonstrated that edge processing reduces power consumption by 50-100 times compared to cloud-dependent architectures through elimination of continuous high-bandwidth data transmission. For battery-powered deployment scenarios, edge inference enables extended autonomous operation between maintenance intervals. The prototype validates edge inference feasibility within controlled testing conditions, establishing foundation for solar-powered field deployments.
+
+FastAPI backend framework provides asynchronous request handling through Python's asyncio primitives, enabling concurrent processing of multiple client requests without multithreading overhead that would increase system complexity and resource utilization. Performance benchmarks demonstrate FastAPI achieves throughput exceeding 3,000 requests per second on commodity hardware, sufficient for supporting multiple edge devices simultaneously reporting detection events. Automatic OpenAPI documentation generation from Python type hints reduces development time while providing interactive API testing interface accelerating integration verification during iterative development cycles.
+
+Server-Sent Events (SSE) protocol selection over WebSocket reflects application-specific communication patterns where data flow predominantly occurs server-to-client direction for dashboard updates rather than requiring bidirectional channel. SSE provides automatic reconnection behavior with built-in event ID tracking enabling clients to resume event streams after temporary network disconnections without missing detection notifications or requiring custom retry logic. The unidirectional model simplifies implementation compared to WebSocket while offering lower overhead for server-push scenarios. HTTP/2 compatibility allows multiple SSE streams over single connection, reducing connection establishment overhead when browsers open concurrent event sources.
+
+React TypeScript Vite frontend technology stack enables rapid development of responsive single-page applications with strong type safety reducing runtime errors during dashboard implementation. Vite's native ES module support and hot module replacement achieve sub-second rebuild times during development, accelerating iterative refinement of user interface components compared to traditional webpack-based toolchains. TypeScript static typing catches interface mismatches between frontend and backend at compile time rather than runtime, improving development efficiency particularly valuable for capstone projects with limited testing resources.
+
+3.2.3 Context Diagram
+
+The context diagram illustrates system boundary delineating prototype components from external entities interacting with the monitoring system. System boundary encompasses Raspberry Pi edge device, FastAPI backend server, local PostgreSQL database, and React dashboard application representing cohesive prototype implementation under researcher control. External entities include User accessing dashboard through web browser, Raspberry Pi Edge Device operating autonomously after initial configuration, and External Power Source (powerbank or wall adapter) supplying electrical power acknowledging prototype power limitations.
+
+Data flows entering system boundary include User Authentication Credentials transmitted from web browser to backend during login operations, Audio Input captured by INMP441 microphone representing environmental acoustic events, and Power Supply from external source enabling edge device operation. Data flows exiting system boundary include Detection Alerts displayed on dashboard notifying users of chainsaw sound events, System Status Information showing device health and connectivity state, and Audio Classification Results transmitted from edge device to backend for persistence and distribution.
+
+The context diagram emphasizes WiFi network dependency as fundamental constraint requiring both edge device and dashboard clients maintain connectivity to backend server for system operation. This architectural choice enables rapid prototype development and controlled testing but explicitly precludes deployment in locations lacking WiFi infrastructure, defining clear boundary between prototype validation environment and operational forest monitoring scenarios.
+
+
+3.3 System Architecture and Design
+
+3.3.1 System Architecture Diagram
+
+The detailed system architecture diagram presents layered view showing component organization and interaction patterns across five architectural tiers. The architecture demonstrates separation of concerns enabling independent development and testing of subsystem components while maintaining well-defined interfaces for integration.
+
+Hardware Layer Foundation includes Raspberry Pi 4 Model B single-board computer featuring quad-core ARM Cortex-A72 CPU operating at 1.5 GHz, 4GB LPDDR4 RAM enabling concurrent process execution, built-in WiFi 802.11ac dual-band wireless networking supporting both 2.4 GHz and 5 GHz frequency bands, 40-pin GPIO header providing I2S interface connectivity, and MicroSD card slot accommodating operating system and application storage. INMP441 I2S MEMS microphone module connects via GPIO pins 12 (I2S data), 35 (I2S word select), and 40 (I2S clock) providing digital audio stream with 61 dB signal-to-noise ratio and flat frequency response from 60 Hz to 15 kHz suitable for environmental acoustic monitoring. Power delivery occurs through USB-C connector accepting 5V input from powerbank or wall adapter representing prototype power constraint acknowledged as limiting continuous field operation.
+
+Edge AI Layer Implementation executes within Python runtime environment on Raspberry Pi OS, implementing audio acquisition using sounddevice library interfacing with ALSA (Advanced Linux Sound Architecture) subsystem for I2S microphone access, preprocessing pipeline using numpy arrays for efficient spectrogram computation, and TensorFlow Lite runtime version 2.14.0 with XNNPACK delegate enabling NEON instruction acceleration on ARM processors. The layer includes PreprocessingHead custom layer implementing Short-Time Fourier Transform for magnitude spectrogram extraction, Mel filterbank application for psychoacoustic frequency warping, log compression for dynamic range normalization, and image resizing to 224×224×3 tensor dimensions matching MobileNetV3-Small input requirements. Model inference executes float16 quantized MobileNetV3-Small achieving approximately 200 milliseconds per classification on Raspberry Pi 4 hardware.
+
+Backend Layer Architecture implements FastAPI application serving RESTful endpoints for device authentication, detection event submission, user management, and Server-Sent Events streaming. The layer includes authentication middleware validating JWT tokens for dashboard users and device tokens for edge devices, Pydantic schemas enforcing request/response validation, and CORS (Cross-Origin Resource Sharing) middleware enabling browser-based dashboard access. Backend communicates with local PostgreSQL database exclusively through security-defined RPC (Remote Procedure Call) functions encapsulating business logic and enforcing normalized schema constraints, eliminating direct SQL query exposure and hardening attack surface.
+
+Database Layer Schema implements three primary tables organized according to relational design principles. The user_profiles table stores email (primary key), username, role enumeration (admin/personnel), created_at timestamp, and updated_at timestamp enabling user authentication and authorization. The devices table maintains device_id (UUID primary key), device_name string, device_token_hash storing bcrypt-hashed authentication token, location JSONB field accommodating flexible position encoding, last_heartbeat timestamp tracking device connectivity status, is_active boolean flag, created_at timestamp, and updated_at timestamp. The detections table records detection_id (UUID primary key), device_id (foreign key referencing devices), detected_at timestamp with timezone precision, confidence_score numeric value between 0 and 1, audio_file_path optional string for sample storage, location JSONB field inherited from device or GPS, status enumeration (not_addressed/pending/verified/false_positive), created_at timestamp, and updated_at timestamp. Indexes on detected_at and device_id columns optimize temporal and device-filtered queries supporting dashboard visualizations.
+
+Frontend Layer Components implement modular React architecture with separate concerns for data fetching, state management, and presentation. DataContext provider component manages Server-Sent Events connection lifecycle, maintaining event source subscription and broadcasting detection events to subscribed components. API abstraction layer using axios client encapsulates backend communication patterns including authentication header injection and error handling. Dashboard layout components include DetectionTable rendering chronological event list with filtering controls, DeviceMap displaying optional Leaflet-based geographic visualization when location metadata available, StatisticsPanel computing aggregated metrics including detection counts and confidence distributions, and ChangePasswordModal providing authenticated users self-service credential management. Responsive design using Tailwind CSS utility classes ensures consistent rendering across desktop monitors, tablets, and mobile devices enabling field personnel access dashboards from various form factors.
+
+3.3.2 Hardware Design
+
+Raspberry Pi 4 Model B Selection and Specifications
+
+The hardware foundation centers on Raspberry Pi 4 Model B single-board computer selected for balance between computational capability, cost-effectiveness, and accessibility enabling replication by other researchers. Technical specifications include Broadcom BCM2711 quad-core Cortex-A72 64-bit SoC operating at 1.5 GHz providing ARM v8 instruction set with NEON SIMD extensions accelerating matrix operations required for neural network inference. 4GB LPDDR4-3200 SDRAM configuration enables concurrent execution of operating system services, audio capture processes, TensorFlow Lite inference runtime, and backend communication clients without memory pressure that would degrade performance or stability.
+
+Wireless connectivity implementation through dual-band IEEE 802.11ac WiFi supporting 2.4 GHz and 5 GHz frequency bands enables flexible network integration depending on local infrastructure availability and interference conditions. The 5 GHz operation provides higher throughput and lower latency suitable for real-time detection reporting, while 2.4 GHz offers extended range beneficial for prototype placement flexibility within testing environments. Bluetooth 5.0 Low Energy remains unused in current implementation but provides potential pathway for local configuration interfaces not requiring network connectivity.
+
+GPIO 40-pin header provides I2S peripheral connectivity enabling direct digital audio interface with INMP441 microphone without requiring separate analog-to-digital conversion hardware. I2S (Inter-IC Sound) protocol transmits audio data, word select, and bit clock signals across dedicated lines, maintaining signal integrity and synchronization critical for audio quality. Power supply accepts 5V 3A through USB-C connector compatible with standard powerbanks and wall adapters, consuming approximately 3-5 watts under active processing loads during audio capture and classification operations.
+
+INMP441 I2S MEMS Microphone Module
+
+Audio acquisition implements INMP441 I2S MEMS (Micro-Electro-Mechanical Systems) microphone module providing digital output eliminating analog circuitry noise that could degrade signal quality. Technical characteristics include omnidirectional pickup pattern capturing acoustic energy uniformly across azimuth angles suitable for environmental monitoring where sound source direction remains unknown or variable. Frequency response exhibits flat sensitivity from 60 Hz to 15,000 Hz covering fundamental and harmonic content of chainsaw acoustic signatures, with -3dB roll-off beyond frequency limits preventing aliasing artifacts. Signal-to-noise ratio specification of 61 dB provides sufficient sensitivity for detecting acoustic events in moderately quiet environments while rejecting electronic noise from Raspberry Pi switching power supplies and digital circuits.
+
+I2S digital interface outputs 24-bit audio samples at configurable sampling rates, with system implementing 16 kHz sampling providing 8 kHz Nyquist frequency adequate for capturing chainsaw spectral content concentrated below 4 kHz based on literature characterization of chainsaw acoustic profiles (Rajesh et al., 2024). Lower sampling rate compared to 44.1 kHz or 48 kHz professional audio standards reduces computational requirements for spectrogram processing and model inference while maintaining classification accuracy. Physical module dimensions of approximately 10mm × 8mm × 3mm enable compact integration within prototype enclosures, though current implementation operates without weatherproof housing reflecting controlled testing environment scope.
+
+Power and Deployment Configuration
+
+Electrical power delivery implements USB-C connection accepting 5V input from 10,000 mAh powerbank enabling approximately 6-8 hours continuous operation between recharges or wall adapter providing indefinite powered operation. Powerbank selection acknowledges prototype constraint inappropriate for continuous field deployment where solar charging infrastructure with deep-cycle battery storage would be required. The power configuration enables portable testing within controlled environments such as laboratory spaces or protected outdoor areas with nearby shelter, validating system functionality before potential future extension to autonomous field deployment with appropriate power systems.
+
+Physical deployment configuration places Raspberry Pi and microphone within indoor or covered outdoor locations protected from direct precipitation, extreme temperatures, and physical damage reflecting prototype enclosure limitations. No environmental sealing or weatherproofing implementations exist in current design, restricting operation to controlled testing conditions. Field deployment adaptations would require IP65 or IP67-rated enclosures protecting electronics from moisture ingress, conformal coating on circuit boards preventing corrosion, and thermal management solutions maintaining operating temperature ranges during exposure to tropical or temperate climate extremes (Andreadis et al., 2021).
+
+3.3.3 Software Architecture
+
+A. Edge Device Software Stack
+
+Operating System and Runtime Environment
+
+The edge device software foundation implements Raspberry Pi OS (64-bit Debian-based Linux distribution) version 11 (Bullseye) providing mature driver support for Raspberry Pi hardware peripherals including I2S audio interfaces. Python 3.9.2 runtime environment executes application code, selected for ecosystem maturity and library availability supporting audio processing and machine learning inference requirements. Python virtual environment isolation prevents dependency conflicts between system packages and application requirements.
+
+Audio Capture Implementation
+
+Audio acquisition implements sounddevice Python library version 0.4.6 providing high-level interface to PortAudio cross-platform audio I/O library. Configuration specifies ALSA device name 'mic_boosted' corresponding to custom ASOUNDRC configuration defining I2S microphone PCM device with appropriate formatting parameters. Capture parameters include 16,000 Hz sampling rate, mono channel operation, float32 sample format for numerical precision during preprocessing, and blocksize of 16,000 samples corresponding to 1-second audio chunks processed independently.
+
+Continuous audio streaming implements callback pattern where sounddevice invokes Python function providing audio buffer when new samples become available, enabling overlap-add processing strategies such as sliding window analysis with 0.5-second hop intervals generating classification results every 500 milliseconds while analyzing 1-second audio chunks. Buffer management using numpy circular arrays prevents memory allocation overhead that would introduce latency jitter detrimental to real-time responsiveness requirements.
+
+Preprocessing Pipeline
+
+Raw audio preprocessing implements custom Python functions translating time-domain waveforms into frequency-domain representations suitable for convolutional neural network input. The pipeline mirrors training-time preprocessing ensuring inference-time feature extraction matches model expectations critical for maintaining accuracy.
+
+Waveform normalization scales audio amplitudes to [-1, +1] range preventing clipping while preserving dynamic range information. Short-Time Fourier Transform (STFT) implementation using numpy.fft module applies Hamming window function with 512-sample frame length (32 milliseconds at 16 kHz) and 256-sample hop length (16 milliseconds) extracting magnitude spectrograms with 257 frequency bins spanning DC to Nyquist frequency. Mel filterbank application projects linear-frequency spectrogram onto 128 Mel-scale frequency bins emphasizing perceptually-relevant acoustic information while reducing dimensionality.
+
+Log compression applies natural logarithm to Mel spectrogram magnitudes with epsilon offset preventing numerical instability from zero-magnitude bins, compressing dynamic range to more uniform distribution suitable for neural network processing. Min-max normalization scales log-Mel spectrogram to [0, 255] range matching image pixel intensity conventions expected by MobileNetV3-Small pre-processing requirements. Bicubic interpolation resizes spectrogram from inherent temporal×frequency dimensions to 224×224 spatial dimensions matching model input tensor shape, with three-channel replication converting single-channel spectrogram into RGB-like tensor format.
+
+Model Inference Runtime
+
+TensorFlow Lite runtime version 2.14.0 executes model inference without full TensorFlow framework overhead, reducing memory footprint and improving load time on resource-constrained hardware. The runtime loads float16 quantized TFLite model from filesystem, allocates input/output tensors, and configures XNNPACK delegate enabling ARM NEON instruction acceleration for common neural network operators including convolution, depthwise convolution, and fully-connected layers.
+
+Inference execution follows synchronous pattern where preprocessing pipeline generates input tensor, TFLite interpreter executes forward pass through MobileNetV3-Small architecture, and output tensor extraction retrieves final classification logit converted to probability through sigmoid activation. Threshold comparison determines detection positive when chainsaw class probability exceeds configured confidence threshold (e.g., 0.65), triggering alert window accumulation logic.
+
+Alert window temporal aggregation implements sliding window majority voting where individual 1-second chunk classifications accumulate over 3-second intervals, with detection event triggered when at least 4 out of 6 overlapping windows indicate positive chainsaw classification. This approach reduces false positive rate compared to single-window classification while introducing minimal latency penalty, balancing sensitivity and specificity appropriate for prototype evaluation.
+
+Backend Communication
+
+HTTP client implementation using requests Python library version 2.31.0 transmits detection events to FastAPI backend through POST requests to /api/v1/detections/edge endpoint. Request payload encodes JSON document including device_id string identifying reporting device, detected_at ISO 8601 timestamp string capturing event occurrence time with timezone awareness, confidence_score floating-point value between 0 and 1 indicating model certainty, and optional location object containing latitude/longitude coordinates when GPS integration available.
+
+Authentication implements Bearer token scheme where Authorization header contains device-specific JWT token obtained during initial device registration and securely stored in configuration file. Token validation occurs on backend through Supabase authentication verification, rejecting requests from unregistered or deactivated devices. Retry logic implements exponential backoff for transient network failures, queuing detection events in local SQLite database when connectivity unavailable and synchronizing when network restored.
+
+Heartbeat mechanism transmits periodic status messages to backend every 60 seconds under normal conditions and 30 seconds during active detection episodes, enabling dashboard display of device health indicators and last-contact timestamps. Heartbeat payload includes device_id, current timestamp, battery level when available from power management interface, and status enumeration (idle/detecting/offline) informing operators of system state.
+
+B. Backend Server Architecture
+
+FastAPI Application Structure
+
+Backend implementation organizes code using modular architecture separating concerns across functional domains. Application entry point in main.py instantiates FastAPI application object, configures CORS middleware enabling cross-origin requests from dashboard domain, registers route modules implementing API endpoints, and defines exception handlers providing consistent error response formatting.
+
+Configuration management using Python dotenv loads environment variables from .env file including Supabase connection credentials (URL, service role key, anonymous key), JWT secret key for token signing, CORS allowed origins list, and application port binding. Sensitive credentials never commit to version control, with .env.example template documenting required variables for deployment replication.
+
+Router modules organize endpoints by functional domain. auth.py implements authentication routes including user registration (POST /api/v1/auth/register), login (POST /api/v1/auth/login), logout (DELETE /api/v1/auth/logout), current user profile retrieval (GET /api/v1/auth/me), and administrative user management operations. devices.py provides device management including registration (POST /api/v1/devices), listing (GET /api/v1/devices), device detail retrieval (GET /api/v1/devices/{device_id}), heartbeat updates (POST /api/v1/devices/{device_id}/heartbeat), and device deletion (DELETE /api/v1/devices/{device_id}). detections.py handles detection event submission from edge devices (POST /api/v1/detections/edge), dashboard detection queries with filtering parameters (GET /api/v1/detections), individual detection retrieval (GET /api/v1/detections/{detection_id}), and detection status updates (PATCH /api/v1/detections/{detection_id}). realtime.py implements Server-Sent Events endpoint (GET /api/v1/realtime/detections) streaming new detection events to connected dashboard clients.
+
+Authentication and Authorization
+
+Authentication middleware intercepts incoming requests before route handler execution, extracting Bearer token from Authorization header and validating token signature using JWT secret key. Valid user tokens resolve to user identity object containing user ID, email, and role attributes accessible within route handlers for authorization decisions. Device tokens undergo separate validation against device_token_hash stored in devices table, with bcrypt comparison ensuring token authenticity without exposing plaintext credentials.
+
+Authorization enforcement implements role-based access control where administrative operations require admin role verification before execution proceeds. Personnel-role users receive read-only access to detection records and device listings but cannot register new devices, delete detections, or modify other user accounts. Decorator pattern wraps route handlers with authorization checks, returning 403 Forbidden responses when authenticated user lacks sufficient privileges for requested operation.
+
+Database Integration
+
+PostgreSQL integration implements psycopg2 connection pooling library establishing connection pool to local PostgreSQL database instance. All database operations execute through RPC (Remote Procedure Call) functions defined as PostgreSQL stored procedures with SECURITY DEFINER privilege level. This architecture prevents direct SQL query construction in backend code, eliminating SQL injection attack vectors while encapsulating business logic within database layer with normalized schema ensuring referential integrity.
+
+RPC function invocation follows pattern where backend calls db.call_function('function_name', params_dict) sending operation parameters and receiving result set as Python dictionary or list through psycopg2 cursor operations. Error handling translates database exceptions into appropriate HTTP status codes, returning 404 Not Found for missing resources, 409 Conflict for constraint violations, and 500 Internal Server Error for unexpected failures with sanitized error messages preventing information disclosure.
+
+Connection pooling maintains persistent database connections across requests, reducing connection establishment overhead that would introduce latency during high request volumes. Pool configuration sets maximum connection limit preventing resource exhaustion while allowing concurrent request handling within FastAPI async execution model.
+
+Server-Sent Events Implementation
+
+Real-time detection streaming implements Server-Sent Events protocol where dashboard clients establish HTTP GET connection to /api/v1/realtime/detections endpoint and receive asynchronous event messages as new detections occur. Backend maintains registry of active SSE connections represented as async generator functions yielding event data when detections inserted into database.
+
+Database change notification implements PostgreSQL LISTEN/NOTIFY mechanism where detection insertion triggers NOTIFY event broadcast to subscribed backend connections. Backend event broadcaster monitors database notifications, formats detection records as SSE messages with 'data: ' prefixed JSON payload, and broadcasts to all active SSE connections. Event formatting includes complete detection record with device information and timestamps enabling dashboard immediate update without polling.
+
+Connection management implements heartbeat messages transmitted every 30 seconds maintaining connection alive and detecting client disconnections through send failures. Graceful degradation handles client reconnections by allowing new SSE subscription establishment while cleaning up previous orphaned connections. Event ID sequencing enables clients to resume streaming from last received event ID after temporary disconnections, though current implementation does not persist event IDs across server restarts.
+
+C. Database Schema and Functions
+
+PostgreSQL Database Design
+
+Database schema implements normalized relational design following third normal form principles to minimize redundancy while maintaining query performance for common access patterns. Schema employs four tables with serial integer primary keys providing auto-incrementing unique identifiers and foreign key constraints ensuring referential integrity.
+
+The roles table stores role definitions as normalized lookup table with id serial primary key, name varchar(50) unique constraint, description text field, and created_at timestamptz timestamp. Table pre-populates with two role definitions: 'admin' (id: 1, full system access including user/device management) and 'personnel' (id: 2, limited access to view and update detections). Normalization separates role definitions from user records enabling role attribute modification without updating multiple user records.
+
+The users table stores user account information with id serial primary key, email varchar(255) unique constraint serving as login identifier, password_hash text storing bcrypt hash with work factor 12, name varchar(255) for display purposes, role_id integer foreign key referencing roles(id) with ON DELETE RESTRICT preventing role deletion while users exist, is_active boolean enabling account deactivation without deletion, created_at timestamptz recording account creation time, and updated_at timestamptz tracking last modification. Indexes on email, role_id, and is_active columns optimize login queries, role-based filtering, and active user retrieval respectively.
+
+The devices table maintains edge device registry with device_id varchar(100) primary key, device_token_hash text storing bcrypt hash of authentication token enabling secure verification without plaintext storage, latitude decimal(10,8) and longitude decimal(11,8) with check constraints validating geographic coordinate ranges (-90 to 90 latitude, -180 to 180 longitude), battery_level integer with check constraint 0 to 100, status varchar(20) with check constraint limiting values to 'active', 'inactive', 'online', 'offline' with default 'active', last_heartbeat timestamptz recording most recent status transmission enabling offline detection, registered_by integer foreign key referencing users(id) with ON DELETE SET NULL preserving device record when registering user deleted, and registered_at timestamptz. Composite indexes on status, last_heartbeat DESC, and registered_by optimize dashboard queries retrieving online/offline devices and device registration attribution.
+
+The detections table represents acoustic detection events with id serial primary key, device_id varchar(100) foreign key referencing devices(device_id) with ON DELETE CASCADE removing detections when device deleted, detection_latitude decimal(10,8) and detection_longitude decimal(11,8) storing event location possibly differing from device location for mobile deployments, ml_confidence decimal(5,4) with check constraint 0 to 1 indicating model prediction probability, action_status varchar(20) with check constraint limiting values to 'pending', 'not_addressed', 'addressed' with default 'not_addressed' tracking human response lifecycle, action_notes text field for investigation details, action_taken_by integer foreign key referencing users(id) with ON DELETE SET NULL preserving detection when responding user deleted, action_taken_at timestamptz recording response timestamp, and detected_at timestamptz with default NOW() storing event occurrence time. Indexes on device_id, action_status, detected_at DESC, and action_taken_by accelerate common query patterns including device-filtered retrieval, unaddressed detection queries, chronological sorting, and user activity tracking.
+
+RPC Security-Defined Functions
+
+Remote procedure call functions encapsulate database operations with SECURITY DEFINER privilege level executing with creator permissions rather than invoker permissions. This pattern enables controlled privilege escalation where backend database credentials perform operations requiring elevated access while enforcing business logic preventing abuse.
+
+System initialization functions include check_system_initialized() returning boolean indicating whether admin user exists, initialize_admin() accepting email, password_hash, and name parameters creating first admin user only when system uninitialized with automatic admin role assignment implementing bootstrap logic, and get_role_by_name() utility function returning role_id for role name lookup.
+
+User management functions include create_user() accepting email, password_hash, name, and optional role_id parameters, validating email format, checking uniqueness, defaulting to personnel role when role_id not specified, and inserting user record returning complete user profile with role_name join. Function get_user_by_email() accepts email parameter and returns complete user profile including password_hash for authentication verification, while get_user_by_id() returns user profile excluding password_hash for profile retrieval operations. Functions update_user() and delete_user() modify user records with appropriate constraint validation.
+
+Device management functions include register_device() accepting device_id, device_token_hash, latitude, longitude, battery_level, and registered_by parameters with comprehensive validation of geographic coordinates and battery ranges, checking device_id uniqueness, and inserting device record. Function update_device_heartbeat() accepts device_id and updates last_heartbeat timestamp with optional status, battery_level, and location parameters enabling edge device status reporting. Functions get_devices(), get_device_by_id(), update_device(), delete_device(), and validate_device_token() provide complete device lifecycle management.
+
+Detection management functions include insert_detection() accepting device_id, detection coordinates, ml_confidence, and optional device status parameters, validating device existence, inserting detection record, and triggering database notification for real-time streaming. Function get_detections() accepts optional filter parameters including device_id, action_status, limit, and offset returning paginated result set ordered by detected_at DESC. Functions get_detection_by_id(), update_detection_status(), and delete_detection() enable detection lifecycle management with appropriate authorization checks enforced at application layer before RPC invocation.
+
+D. Frontend Dashboard Architecture
+
+React Component Organization
+
+Frontend implements component-based architecture separating presentation, business logic, and data management concerns. Top-level App component establishes routing configuration using react-router-dom version 6.20.0, defining routes for landing page, login/registration, and authenticated dashboard views. Protected routes wrap authenticated components with authentication guard redirecting unauthenticated users to login page.
+
+DashboardLayout component provides common shell for authenticated views including navigation sidebar, user profile dropdown, and logout functionality. Child routes render within layout outlet enabling consistent navigation UX across feature areas.
+
+Feature components organize by domain functionality. Dashboard component renders real-time map view displaying device locations with recent detection overlays, StatisticsPanel showing aggregate metrics, and DetectionNotification toast alerts for new events. Detections component implements filterable detection table with status update controls targeting operational response workflows. Devices component lists registered devices with health indicators and registration interface for administrators. Analytics component visualizes historical trends through recharts time-series graphs and heatmaps.
+
+State Management and Data Fetching
+
+Authentication state management implements React Context pattern where AuthContext provider wraps application root, maintaining current user object and authentication token in component state persisted to localStorage for session continuity across browser reloads. Context exposes login, logout, and token refresh functions enabling child components modifying authentication state without prop drilling.
+
+API client abstraction using axios version 1.6.2 centralizes HTTP communication logic including base URL configuration, authentication header injection through request interceptors, and automatic token refresh on 401 Unauthorized responses. Response interceptors normalize error formats enabling consistent error handling across components.
+
+Data fetching implements SWR (stale-while-revalidate) library version 2.2.4 providing declarative data synchronization with built-in caching, revalidation, and error handling. Component hooks like useSWR('/api/v1/detections', fetcher) automatically fetch data on mount, revalidate on focus/reconnect events, and provide loading/error states for conditional rendering. Mutations use SWR's mutate function optimistically updating local cache before backend confirmation, improving perceived responsiveness.
+
+Server-Sent Events Integration
+
+Real-time detection streaming implements custom useSSE React hook establishing EventSource connection to /api/v1/realtime/detections endpoint on component mount. Hook maintains connection reference in useRef preventing reconnection on component re-renders, attaches message event listener parsing JSON payloads and invoking callback function, and implements cleanup effect closing connection on component unmount.
+
+DataContext provider wraps dashboard components, establishing SSE connection and broadcasting detection events to subscribed components through context value. Components access latest detection through useContext(DataContext) hook, triggering re-renders when new events arrive. Event accumulation implements bounded array maintaining last N detections preventing unbounded memory growth during extended monitoring sessions.
+
+Connection resilience implements automatic reconnection on error events with exponential backoff capping retry intervals at 30 seconds. Reconnection logic includes event ID tracking enabling resume from last received event once backend supports event ID persistence, though current implementation tolerates potential event loss during reconnection windows acceptable for non-critical prototype monitoring.
+
+Map Visualization
+
+Geographic visualization implements react-leaflet version 4.2.1 providing React component bindings for Leaflet.js mapping library. Map component renders OpenStreetMap tiles as base layer, overlays device markers at registered locations, and displays detection markers with color-coding by confidence score and temporal decay effects highlighting recent events.
+
+Marker clustering using react-leaflet-markercluster aggregates overlapping detection markers at low zoom levels, expanding to individual markers at higher zoom levels preventing visual clutter in dense detection regions. Popup components attach to markers displaying detection metadata including timestamp, confidence, device name, and status with action buttons for status updates.
+
+Map interaction handlers implement click events triggering detection detail modals, double-click events centering map on clicked coordinates, and automatic bounds adjustment when new detections arrive outside current viewport. Geolocation API integration enables "locate me" functionality centering map on user's current position when available, though functionality primarily serves demonstration purposes for WiFi-enabled testing environments.
+
+User Interface Components
+
+Component library implements Shadcn UI design system built on Radix UI primitives providing accessible, unstyled components customized through Tailwind utility classes. Design system ensures consistent visual language across dashboard while maintaining WCAG 2.1 Level AA accessibility standards through proper ARIA attributes, keyboard navigation support, and sufficient color contrast ratios.
+
+Table component renders detection records with sortable columns, row selection for batch operations, and virtual scrolling for large result sets preventing DOM performance degradation. Filter controls implement controlled input pattern where filter state maintains in component state, URL query parameters for shareable filtered views, and filter persistence across sessions through localStorage.
+
+Modal dialogs implement focus trapping preventing keyboard navigation escaping modal boundaries during interaction, escape key dismissal for rapid workflow, and click-outside-to-close behavior with confirmation prompts preventing accidental data loss. Form components use react-hook-form version 7.48.2 for declarative validation reducing boilerplate while providing accessible error message presentation.
+
+3.3.4 Database Entity Relationship Diagram
+
+The Entity Relationship Diagram (ERD) illustrates database schema structure showing tables, attributes, primary/foreign keys, and relationship cardinalities. ERD notation follows crow's foot standard where relationship lines terminate with symbols indicating cardinality: single stroke for "one", crow's foot for "many", and circle for "zero" in optional relationships.
+
+User_profiles Entity represents system users with attributes email (PK, VARCHAR(255)), username (VARCHAR(100)), role (ENUM: admin/personnel), created_at (TIMESTAMPTZ), and updated_at (TIMESTAMPTZ). No foreign key relationships exist as users represent top-level entities not dependent on other tables.
+
+Devices Entity represents edge hardware with attributes device_id (PK, UUID), device_name (VARCHAR(100)), device_token_hash (TEXT), location (JSONB), last_heartbeat (TIMESTAMPTZ), is_active (BOOLEAN), created_at (TIMESTAMPTZ), and updated_at (TIMESTAMPTZ). Entity participates in one-to-many relationship with detections where single device generates multiple detection events over time.
+
+Detections Entity represents acoustic events with attributes detection_id (PK, UUID), device_id (FK, UUID), detected_at (TIMESTAMPTZ), confidence_score (NUMERIC(5,4)), audio_file_path (TEXT, nullable), location (JSONB, nullable), status (ENUM: not_addressed/pending/verified/false_positive), created_at (TIMESTAMPTZ), and updated_at (TIMESTAMPTZ). Foreign key device_id references devices(device_id) with ON DELETE RESTRICT preventing device deletion while associated detections exist.
+
+Relationship cardinality specifies one device relates to zero-or-many detections (1:N) where device existence precedes detection creation but devices may exist without generating detections during testing or idle periods. Detections must reference exactly one device (mandatory participation) enforced through NOT NULL constraint on device_id foreign key. Optional location attribute in detections enables per-detection position override for mobile deployments or GPS-equipped devices while defaulting to device table location for stationary sensors.
+
+ERD annotation includes index symbols marking indexed columns (detected_at, device_id, last_heartbeat) critical for query performance, constraint symbols showing unique constraints on email in user_profiles, and check constraint symbols indicating range validation on confidence_score (0.0 to 1.0) and enumeration constraints on role and status fields.
+
+3.3.5 Communication Protocol Design: SSE Justification
+
+Server-Sent Events (SSE) selection over WebSocket protocol reflects analysis of application-specific communication requirements, implementation complexity considerations, and operational characteristics appropriate for prototype dashboard development.
+
+Technical Requirements Analysis
+
+Dashboard real-time requirements mandate server-to-client event delivery when edge devices report new detections to backend, with target latency under 2 seconds from backend receipt to dashboard display. Communication pattern analysis reveals dominant data flow direction as unidirectional server-to-client streaming where backend pushes detection events to dashboard without requiring client-to-server messaging beyond initial subscription establishment and occasional acknowledgments. Client-to-server operations including detection status updates, device management, and user authentication implement separate RESTful API calls using HTTP POST/PATCH/DELETE requests providing sufficient capabilities for command patterns.
+
+SSE Protocol Characteristics
+
+SSE provides standardized server-push mechanism over HTTP where server maintains persistent connection to client and transmits events as UTF-8 text streams following prescribed format. Protocol specification includes automatic reconnection behavior where browser EventSource API automatically re-establishes connection after unexpected disconnection without requiring application-level retry logic. Last-Event-ID header transmission during reconnection enables server identifying client's last received event and resuming stream from appropriate position preventing event loss during connection interruptions.
+
+Built-in HTTP compatibility enables SSE traversal through standard proxy servers, firewalls, and load balancers without requiring special WebSocket protocol upgrade support that may require infrastructure reconfiguration. HTTP/2 multiplexing allows multiple SSE connections over single TCP connection reducing connection establishment overhead when dashboard components subscribe to multiple event streams concurrently.
+
+Implementation simplicity follows from browser native EventSource API providing declarative connection management where javascript code constructs EventSource object with endpoint URL and attaches event listener callbacks, with browser handling connection lifecycle, buffering, and error recovery automatically. Server-side implementation requires generating text stream with 'data: ' prefixed lines following SSE format specification, achievable through standard HTTP response streaming mechanisms available in modern web frameworks including FastAPI.
+
+WebSocket Alternative Analysis
+
+WebSocket protocol provides full-duplex bidirectional communication channel enabling concurrent client-to-server and server-to-client messaging over single connection. Protocol upgrade mechanism establishes WebSocket connection through HTTP handshake transitioning to WebSocket framing protocol after successful negotiation. Bidirectional capability supports use cases including real-time collaboration, gaming, or chat applications requiring frequent client-initiated messaging.
+
+Application analysis reveals dashboard client-to-server messaging occurs infrequently (detection status updates every few minutes) compared to server-to-client event streaming (potentially multiple detections per minute during active monitoring), rendering bidirectional channel unnecessary complexity. WebSocket implementation requires custom reconnection logic handling connection failures with exponential backoff retry strategies, whereas SSE provides automatic reconnection through browser implementation. Message framing and serialization require explicit protocol definition for WebSocket applications, whereas SSE mandates text-based UTF-8 encoding simplifying implementation.
+
+Infrastructure compatibility challenges arise when WebSocket connections traverse proxy servers or load balancers not configured for protocol upgrade support, potentially requiring infrastructure modifications outside prototype development scope. SSE compatibility with standard HTTP infrastructure eliminates deployment dependencies enabling testing across diverse network configurations without administrative coordination.
+
+Performance Comparison
+
+Throughput benchmarks demonstrate SSE achieving millions of events per second in optimized implementations sufficient for dashboard requirements expecting tens of events per minute under normal conditions. WebSocket provides lower per-message overhead through binary framing compared to SSE text-based format, though difference remains negligible for low-frequency dashboard updates where network latency dominates transfer time.
+
+Connection overhead favors SSE when client requires multiple event streams where HTTP/2 multiplexing amortizes TCP connection establishment across concurrent SSE channels. WebSocket requires separate connection per event stream or multiplexing protocol implementation adding application complexity.
+
+Memory footprint analysis shows comparable resource utilization between SSE and WebSocket on server with slight advantage to SSE through simpler protocol state machine. Client-side memory consumption favors SSE through browser's built-in EventSource management compared to WebSocket requiring explicit connection lifecycle management in application code.
+
+Communication Flow Architecture
+
+End-to-end detection event flow demonstrates SSE integration within complete system architecture:
+
+1. Raspberry Pi edge device detects chainsaw sound through local audio classification, generating detection event with metadata (timestamp, confidence, device_id).
+
+2. Edge device transmits HTTP POST request to FastAPI backend /api/v1/detections/edge endpoint with detection payload and device token authentication.
+
+3. Backend validates device token, extracts detection data, and invokes Supabase RPC function create_detection inserting record into PostgreSQL detections table.
+
+4. PostgreSQL trigger fires NOTIFY event on detection insertion, transmitted through Supabase Realtime subscription to backend process.
+
+5. Backend receives database notification, formats detection record as SSE event payload following 'data: {json}\n\n' format specification.
+
+6. Backend broadcasts event to all active SSE connections maintained in server-side connection registry, transmitting event data to connected dashboard clients.
+
+7. Dashboard EventSource listener receives event, parses JSON payload, and invokes callback function updating React component state with new detection.
+
+8. Component re-render triggers UI update displaying detection in table, incrementing statistics counters, and optionally showing toast notification or map marker update.
+
+Entire flow completes within 500-1500 milliseconds under normal network conditions, meeting real-time responsiveness requirement enabling rapid operator awareness and response. SSE protocol overhead contributes negligible latency compared to database write latency and network round-trip time dominating end-to-end delay.
+
+
+3.4 Development Methodology and Timeline
+
+[Note: Development methodology and timeline section continues in Chapter 3 Part 2]
+
+
+3.5 Implementation Plan for Each Objective
+
+[Note: Detailed implementation plans for each objective described in Chapter 3 Part 2]
+
+
+3.6 Testing Methodology
+
+3.6.1 Testing Overview and Objectives
+
+Prototype evaluation employed systematic testing methodology measuring system performance across three primary dimensions: model accuracy in live deployment conditions, system-level latency characteristics, and operational stability under continuous operation. Testing objectives aligned with research goals establishing feasibility of edge-based chainsaw detection while quantifying performance gaps between controlled training conditions and operational deployment scenarios.
+
+Testing scope encompassed six distinct evaluation categories designed to isolate specific performance characteristics enabling targeted analysis of system bottlenecks and failure modes. Model accuracy testing validated deep learning model generalization beyond held-out test dataset through live audio playback simulating realistic detection scenarios. Distance-based accuracy testing characterized effective detection range under varying signal strength conditions. System accuracy testing verified end-to-end detection pipeline from edge inference through backend transmission to dashboard display. Latency testing quantified inference speed and complete system responsiveness. Resource consumption testing measured computational requirements and thermal characteristics. Stability testing validated continuous operation reliability over extended monitoring periods.
+
+Testing environment implemented controlled semi-outdoor conditions balancing realism with measurement precision requirements. Raspberry Pi 4 Model B edge device operated in covered outdoor location (roofed patio) protecting hardware from precipitation while exposing microphone to environmental acoustic conditions including ambient wind noise, distant traffic sounds, and bird vocalizations representative of forest monitoring deployments. Backend server and dashboard executed on development laptop connected via local WiFi network (5 GHz, -45 dBm signal strength) simulating field deployment communication architecture. Audio playback employed portable Bluetooth speaker positioned at measured distances from edge device microphone enabling precise distance-based accuracy characterization.
+
+Testing limitations acknowledged controlled environment scope where WiFi connectivity, stable electrical power, and protected hardware placement differ substantially from remote forest deployment conditions. Temperature range during testing (22-25°C ambient) represented moderate climate conditions; extreme heat, cold, or humidity effects remain uncharacterized. Single-device testing scope prevented multi-device coordination and network scalability validation requiring future work with distributed deployments.
+
+3.6.2 Model Training and Quantization Evaluation
+
+Model evaluation methodology encompassed three distinct phases assessing classification performance at each stage of model development: Stage 1 (classification head training only), Stage 2 (fine-tuning with unfrozen base layers), and post-training quantization (float16 model conversion). Multi-phase evaluation characterized performance evolution through training process and quantified accuracy preservation during model compression enabling informed deployment decisions.
+
+Stage 1 Evaluation (Classification Head Training)
+
+Stage 1 evaluation assessed classification head performance after 21 epochs training with frozen MobileNetV3-Small base layers. Evaluation employed validation set (5,125 samples) measuring precision-recall area under curve (PR-AUC) as primary metric emphasizing minority class (chainsaw) performance under class imbalance. PR-AUC prioritization over accuracy or ROC-AUC reflected conservation monitoring requirements where detecting positive class (chainsaw events) represents critical objective and false negative costs exceed false positive costs.
+
+Validation set evaluation conducted at each epoch using model.evaluate() on held-out validation samples never exposed during training, with ModelCheckpoint callback saving best weights based on validation PR-AUC. Epoch-level monitoring enabled early stopping detection preventing overfitting and identified optimal training termination point when validation performance plateaued despite continued training set improvement.
+
+Expected Stage 1 performance anticipated validation PR-AUC 0.85-0.90 based on similar transfer learning studies adapting ImageNet pre-trained models to audio classification tasks. Classification head training with frozen base layers provided baseline performance before fine-tuning, establishing lower bound for subsequent improvement through gradual unfreezing approach.
+
+Stage 2 Evaluation (Fine-tuning with Unfrozen Layers)
+
+Stage 2 evaluation assessed model performance after fine-tuning top 100 MobileNetV3-Small layers over additional 79 epochs (total 100 epochs). Evaluation continued validation set monitoring using PR-AUC primary metric with additional tracking of accuracy, precision, recall, and F1-score providing comprehensive performance characterization beyond single-metric optimization.
+
+Fine-tuning evaluation compared final validation performance against Stage 1 baseline quantifying improvement magnitude from partial base model adaptation. Expected performance improvement anticipated validation PR-AUC increase to 0.95-0.98 reflecting optimized feature extraction for acoustic classification task while preserving ImageNet-learned low-level features through frozen lower layers.
+
+Training curve analysis complemented endpoint performance evaluation by examining learning dynamics across epochs. Monitoring validation PR-AUC trajectory identified convergence patterns, potential overfitting indicators (validation performance degradation despite training improvement), and learning rate schedule effectiveness. Early stopping mechanism (patience=15 epochs) automatically terminated training when validation improvement ceased, preventing unnecessary computation and overfitting risk.
+
+Test Set Evaluation (Final Model Performance)
+
+Test set evaluation provided unbiased performance estimate on 5,126 held-out samples completely isolated from training and validation processes. Evaluation occurred only once after final model selection using best validation checkpoint, preventing test set leakage from iterative model tuning informed by test performance.
+
+Comprehensive metric calculation included accuracy (overall correct classification rate), precision (positive predictive value), recall (sensitivity/true positive rate), F1-score (harmonic mean balancing precision-recall), confusion matrix (detailed error pattern analysis), and ROC/PR curves (threshold-independent discrimination capability). Multi-metric evaluation provided nuanced performance understanding beyond single summary statistic, informing operational threshold selection and deployment feasibility assessment.
+
+Confusion matrix analysis quantified true positives, true negatives, false positives, and false negatives enabling error rate calculation for each class. Class-specific metrics (chainsaw precision/recall versus non-chainsaw precision/recall) identified potential performance asymmetries where model might excel at one class while struggling with another, informing data augmentation priorities for future model improvements.
+
+Threshold optimization analysis evaluated classification performance across confidence threshold range (0.0 to 1.0) generating precision-recall curves and ROC curves. Optimal threshold selection balanced precision-recall tradeoff based on operational requirements: conservation monitoring prioritizing chainsaw detection (high recall) while managing false positive rates (acceptable precision) to prevent operator alert fatigue.
+
+Expected test set performance anticipated accuracy ≥94%, precision ≥92%, recall ≥92%, F1-score ≥92% based on validation performance and anticipated minimal generalization gap for held-out samples from same data distribution. Performance targets derived from literature review of similar acoustic classification systems and operational requirements for prototype demonstration feasibility.
+
+Float16 Quantization Evaluation
+
+Float16 quantization evaluation assessed post-training model compression impact on classification accuracy comparing quantized TensorFlow Lite model against original float32 Keras baseline. Evaluation methodology employed identical test set (5,126 samples) processed through both model versions with metric comparison quantifying accuracy degradation from reduced numerical precision.
+
+Quantization process converted float32 weights and activations to float16 (16-bit floating point) using TFLiteConverter with optimizations=[tf.lite.Optimize.DEFAULT] and target_spec.supported_types=[tf.float16]. Conversion achieved model size reduction from ~11.6 MB (float32 Keras) to ~2.04 MB (float16 TFLite) representing 82.5% compression enabling faster model loading and reduced memory footprint on resource-constrained edge devices.
+
+Accuracy preservation assessment compared float16 test metrics against float32 baseline across all evaluation dimensions: accuracy, precision, recall, F1-score, and confusion matrix. Expected quantization impact anticipated minimal degradation (<1 percentage point accuracy loss) based on literature findings that float16 quantization preserves accuracy for many neural network architectures, particularly compared to more aggressive INT8 quantization schemes exhibiting substantial accuracy trade-offs.
+
+Inference latency comparison measured processing speed for both model versions on Raspberry Pi 4 hardware quantifying quantization performance benefits beyond size reduction. Float16 models benefit from ARM NEON SIMD acceleration in TensorFlow Lite XNNPACK delegate enabling faster inference compared to float32 processing, though actual speedup depends on architecture-specific optimization support.
+
+Alternative quantization experiment evaluated hybrid quantization strategy (INT8 weights with float16 activations) achieving further size reduction (~1.19 MB) but accepting potential accuracy degradation. Hybrid quantization evaluation employed same test set methodology enabling three-way comparison: float32 baseline, float16 deployment model, and hybrid experimental variant. Results informed final deployment model selection balancing size, accuracy, and inference speed requirements.
+
+Model evaluation results documented in Chapter 4 Section 4.2 present measured performance metrics, confusion matrices, and quantization comparison analysis derived from testing methodologies described above. Separation between methodology (Chapter 3) and results (Chapter 4) maintains manuscript organization clarity distinguishing experimental design from outcome interpretation.
+
+3.6.3 Test 2: Live Deployment Accuracy
+
+Live deployment accuracy testing evaluated model classification performance under realistic operational conditions where audio playback through speaker introduces acoustic artifacts absent from digital audio file processing during training. Testing methodology employed 10 curated audio samples (5 chainsaw sounds, 5 non-chainsaw environmental sounds) played through Bluetooth speaker positioned 3 meters from Raspberry Pi microphone, measuring detection accuracy, false positive rate, and inference latency per detection.
+
+Audio sample selection criteria prioritized acoustic diversity representing expected operational scenarios: chainsaw samples included various chainsaw models, operating conditions (idle, cutting, revving), and recording environments (close-range, distant, with background noise). Non-chainsaw samples represented common acoustic confusion sources identified in literature including lawn mower (similar engine characteristics), birds (high-frequency content), wind (broadband noise), angle grinder (motor whine), and general forest ambience (complex acoustic mixture).
+
+Testing procedure implemented manual protocol where operator initiated audio playback after confirming edge device detection script operational status, recorded detection trigger status (yes/no), logged confidence score and latency for positive detections, and classified result correctness based on ground truth label. Manual approach provided flexibility for unscripted testing conditions while introducing potential human timing error (estimated ±100ms) acceptable for prototype validation. Automated testing infrastructure would improve precision in future work but exceeded current prototype scope.
+
+Expected performance baseline established 80-90% live accuracy target based on anticipated 5-15 percentage point degradation from training dataset accuracy (94.79%) due to speaker playback artifacts, environmental noise interference, and microphone positioning variability. Literature review of similar acoustic monitoring systems reported 5-10% accuracy degradation in field deployment compared to laboratory testing (Andreadis et al., 2021), supporting conservative performance expectations.
+
+Confidence threshold configuration employed 0.75 cutoff value balancing precision and recall based on training dataset confusion matrix analysis. Higher thresholds (≥0.85) improve precision reducing false positives but increase false negatives missing low-confidence genuine detections. Lower thresholds (≤0.65) improve recall capturing marginal detections but increase false positive rate generating spurious alerts. Selected 0.75 threshold represented operational compromise appropriate for prototype evaluation, though field deployment would adjust threshold based on specific false positive cost versus false negative cost organizational priorities.
+
+3.6.4 Test 3: Distance-Based Accuracy
+
+Distance-based accuracy testing characterized effective detection range quantifying accuracy degradation as acoustic signal attenuates over distance. Testing methodology replicated Test 1 protocol across four discrete distances (10m, 20m, 50m, 100m) selected to span expected operational range from close-proximity detection through maximum anticipated microphone sensitivity.
+
+Distance measurement employed metric measuring tape marking speaker placement positions relative to fixed microphone location, with line-of-sight verification ensuring unobstructed acoustic propagation path. Semi-outdoor testing environment (covered patio with partial wall enclosure on three sides) introduced acoustic reflections potentially enhancing detection range compared to open-field conditions but more closely approximating forest deployment where vegetation and terrain features create complex acoustic environments.
+
+Testing distances selected based on acoustic propagation analysis and operational requirements. Close range (10m) established near-field performance baseline where direct sound dominates reverberant energy. Medium range (20m) represented typical intra-grove or forest clearing monitoring scenario. Extended range (50m) approached maximum line-of-sight distance within testing environment while testing signal-to-noise ratio limits. Maximum range (100m) exceeded anticipated effective range serving as negative control establishing detection failure boundary.
+
+Each distance testing employed identical 10-sample protocol (5 chainsaw, 5 non-chainsaw) enabling direct accuracy comparison across distances. Speaker volume maintained constant across trials (75% maximum volume calibrated to produce 85 dB SPL at 1 meter based on smartphone sound level meter measurement) isolating distance attenuation effect from playback volume variation. Environmental conditions maintained consistent across distance trials (conducted within 2-hour window on same day) minimizing confounding variables including temperature, humidity, and ambient noise level.
+
+Expected performance hypothesis predicted accuracy degradation with distance following inverse-square law of acoustic intensity attenuation. Close range (10m) anticipated ≥90% accuracy matching Test 1 baseline. Medium range (20m) anticipated 75-90% accuracy as signal-to-noise ratio decreased. Extended range (50m) anticipated 40-70% accuracy as attenuation approached microphone noise floor. Maximum range (100m) anticipated substantial degradation approaching random classification as signal became indistinguishable from ambient noise.
+
+Effective detection range defined as maximum distance achieving ≥80% accuracy threshold suitable for operational deployment ensuring detection reliability while accepting occasional false negatives appropriate for perimeter monitoring applications where multiple overlapping sensor coverage provides redundancy.
+
+3.6.5 Test 4: End-to-End System Accuracy
+
+End-to-end system accuracy testing validated complete detection pipeline from audio acquisition through edge inference, network transmission, backend processing, and dashboard display. Testing methodology differed from Test 1 by measuring final detection visibility on dashboard rather than edge device classification alone, characterizing data loss or transmission failures degrading system-level performance below model-level accuracy.
+
+Testing procedure employed 20 audio samples (10 chainsaw, 10 non-chainsaw) with manual verification protocol where operator observed dashboard real-time map display confirming detection marker appearance for chainsaw samples and absence for non-chainsaw samples. Pass criteria required 100% correspondence between expected detection count and observed dashboard display within 10-second latency window accommodating end-to-end processing and network transmission delays.
+
+System accuracy testing distinguished from model accuracy testing by encompassing additional failure modes beyond classification errors including network transmission failures (dropped HTTP requests), backend processing errors (database insertion failures), and dashboard update failures (SSE disconnections or rendering bugs). Perfect model accuracy (100% correct edge classifications) could yield degraded system accuracy if infrastructure failures prevented dashboard delivery of detection events.
+
+Expected performance established ≥95% delivery rate target acknowledging potential infrastructure failures while maintaining high reliability threshold. Lower bound derived from operational requirement that monitoring system detect and report majority of illegal logging events within reasonable timeframe, tolerating occasional missed detections (compensated by temporal persistence where chainsaw operation continues for minutes or hours) but rejecting unreliable systems missing substantial fraction of events.
+
+Testing protocol simplified compared to Tests 1-2 by omitting detailed latency measurement and confidence score logging, focusing exclusively on binary detection outcome (visible on dashboard: yes/no). Simplified approach reflected operational monitoring workflow where personnel assess detection presence rather than analyzing detailed classification metadata during routine monitoring shifts.
+
+3.6.6 Test 5: Inference Latency
+
+Inference latency testing quantified edge device processing speed measuring time duration from audio input to classification output completion. Testing methodology employed automated Python script (inference_latency_test.py) executing 500 inference cycles on live microphone audio stream with high-precision timing using time.perf_counter() providing microsecond resolution necessary for accurately measuring sub-100ms latencies.
+
+Testing configuration implemented continuous audio streaming from INMP441 I2S microphone at 16 kHz sampling rate with 1-second chunk size and 0.5-second hop interval matching operational detection script configuration. Audio preprocessing pipeline (waveform normalization, STFT computation, Mel filterbank application, log compression, resizing to 224×224) executed for each chunk before TensorFlow Lite model inference, with timing measurements bracketing complete preprocessing plus inference workflow representing operational latency.
+
+Warmup period execution discarded first 20 inference measurements preventing model loading and cache warming effects from skewing latency statistics. Subsequent 500 measurements provided statistically robust sample enabling accurate mean, standard deviation, and percentile statistics characterization. Testing duration approximately 4-5 minutes of continuous operation ensured thermal stability (avoiding CPU throttling during initial cold-start period) while maintaining reasonable test completion time.
+
+Expected performance baseline established 50-80ms mean latency target for float16 quantized MobileNetV3-Small model on Raspberry Pi 4 hardware based on preliminary informal testing during development. Target significantly improved over initial estimates (210-220ms reported in early project documentation) reflecting optimizations including audio preprocessing vectorization, reduced STFT window size, and TFLite runtime XNNPACK delegate enabling ARM NEON acceleration.
+
+Performance metrics priority emphasized mean latency (expected value for typical inference), 95th percentile latency (near-worst-case performance informing real-time system design), and standard deviation (consistency indicator where low deviation suggests predictable performance suitable for real-time applications). Minimum and maximum latencies provided range bounds but less operationally relevant given outlier sensitivity.
+
+Testing script implementation included CPU utilization monitoring (via psutil library), RAM consumption tracking, and temperature measurement (via vcgencmd) enabling correlation analysis between inference latency and system resource state. Secondary metrics provided context for understanding performance bottlenecks and thermal management requirements during sustained operation.
+
+3.6.7 Test 6: End-to-End System Latency
+
+End-to-end system latency testing measured complete time delay from acoustic event occurrence through final dashboard display update quantifying user-perceived system responsiveness. Testing methodology employed manual timing protocol where operator recorded timestamps at audio playback initiation and detection marker appearance on dashboard map, calculating elapsed time difference representing total system delay.
+
+Timing methodology implemented synchronized computer clock timestamps (hh:mm:ss:ms format with millisecond precision) logged manually in spreadsheet for 10 test trials. Audio playback initiated via operator keyboard press triggering media player while simultaneously noting timestamp, with detection appearance timestamp recorded when new marker appeared on dashboard map (visual confirmation). Manual timing introduced potential human reaction time error (estimated 100-200ms) acceptable given 3-5 second expected latencies where fractional uncertainty remains <5%.
+
+Latency components contributing to total end-to-end delay included: audio buffering delay (~500ms for 1-second chunk with 0.5-second hop), edge inference latency (~35ms measured in Test 4), network transmission latency (~50-100ms local WiFi), backend processing latency (~50ms database insertion), SSE broadcast latency (~20ms event formatting and HTTP push), and dashboard rendering latency (~50ms React state update and DOM manipulation). Expected cumulative latency 700-900ms absent anti-false-positive temporal filtering.
+
+Temporal filtering implementation introduced intentional 2-second delay requiring 4 consecutive positive detections (within 3-second sliding window) before triggering alert transmission to backend. Anti-false-positive mechanism reduced spurious alerts from acoustic events briefly resembling chainsaw sounds (door slams, vehicle backfires, sudden wind gusts) while accepting latency penalty appropriate for monitoring applications where seconds-scale delay acceptable given hour-scale logging operation durations.
+
+Performance expectation established <5-second mean end-to-end latency threshold balancing responsiveness with temporal filtering reliability. Target based on operational requirement that monitoring personnel receive detection alerts promptly enough for intervention decisions (calling ranger patrols, activating surveillance cameras, logging incident reports) while event remains temporally relevant. Latency exceeding 10 seconds risks outdated information reducing operational utility.
+
+Testing configuration employed chainsaw audio samples exclusively (non-chainsaw samples would not trigger detection hence provide no latency measurement) with speaker positioned 3 meters from microphone ensuring reliable detection above confidence threshold. Network conditions maintained stable (local WiFi, minimal congestion) representing best-case deployment scenario; field deployment over cellular or satellite links would incur additional transmission latency requiring separate characterization.
+
+3.6.8 Test 7: Resource Consumption and 1-Hour Stability
+
+Resource consumption and stability testing combined two evaluation objectives within single extended operational session: quantifying computational resource utilization (CPU, RAM, temperature) and validating system stability under continuous operation without crashes, memory leaks, or performance degradation.
+
+Testing methodology implemented 1-hour continuous monitoring session where edge device executed detection script processing live microphone audio with periodic synthetic chainsaw audio playback generating detection events exercising complete system workflow. Automated monitoring script (resource_monitor.py) logged system metrics every 60 seconds including CPU utilization percentage (via psutil.cpu_percent()), RAM consumption (via psutil.virtual_memory()), CPU temperature (via vcgencmd measure_temp), and mean inference latency computed from recent inference timing buffer.
+
+CPU utilization measurement employed 10-second sampling interval for psutil.cpu_percent() call providing time-averaged measurement reducing sensitivity to momentary spikes while capturing sustained load characteristics. Multi-core processor utilization reported as aggregate percentage across four Cortex-A72 cores where 100% represents full utilization of all cores simultaneously (400% raw capacity). Measurement method aligned with operational monitoring requirements assessing whether detection workload leaves sufficient CPU headroom for concurrent system services and potential multi-stream processing.
+
+RAM consumption tracking measured resident set size (RSS) representing physical memory occupied by detection process excluding shared libraries and kernel buffers. Metric directly indicated application memory footprint informing deployment planning for constrained-memory devices. Continuous monitoring over 1-hour session enabled memory leak detection where unbounded growth would indicate resource management bugs requiring remediation before extended field deployment.
+
+Temperature monitoring accessed Raspberry Pi system-on-chip thermal sensor via VideoCore GPU command interface (vcgencmd) providing CPU temperature in degrees Celsius. Thermal management importance stems from automatic throttling behavior where excessive temperature (>80°C default threshold) triggers clock frequency reduction degrading inference performance. Sustained temperature characterization under operational load validated passive cooling adequacy (aluminum heatsink without forced-air fan) and informed enclosure design requirements for field deployment.
+
+Stability validation monitored system uptime, process crashes, detection error rates, and resource exhaustion events. Success criteria required 1-hour continuous operation without process termination, Python exception crashes, or resource alerts (out-of-memory, thermal throttling). Detection processing maintained during entire session with periodic synthetic chainsaw playback (every 3-5 minutes) verifying detection pipeline functionality throughout test duration. All detection events successfully transmitted to backend and appeared on dashboard confirming end-to-end workflow stability.
+
+Expected performance baselines derived from preliminary development testing established CPU utilization 60-70% mean anticipating inference computation as dominant workload, RAM consumption ~600MB representing TensorFlow Lite runtime memory footprint plus audio processing buffers, and CPU temperature 50-60°C under ambient conditions (22-25°C environment with passive cooling). Resource consumption stability expected with <5% variation over test duration indicating absence of memory leaks or progressive performance degradation bugs.
+
+Battery power consumption measurement originally planned but excluded from testing methodology due to equipment limitations. Testing powerbank (generic 10,000 mAh USB model) lacked remaining capacity indicator or voltage monitoring capability preventing quantitative battery drain measurement. Operational battery runtime estimation based on USB power monitor measurements showing 3.1W mean power draw suggested 6-8 hour runtime from 10,000 mAh powerbank (37 Wh nominal capacity with 80-85% conversion efficiency), though actual runtime validation would require specialized battery testing equipment beyond current prototype scope.
+
+Testing session employed minimal synthetic detection rate (1-2 detections per 5 minutes) representing low-activity monitoring scenario rather than worst-case continuous detection workload. Sparse detection pattern provided conservative resource utilization estimate; high-activity scenarios (continuous chainsaw operation) would increase network transmission frequency and database insertion rate potentially affecting CPU utilization and thermal characteristics requiring future testing.
+
+3.6.9 Test 8: Dashboard Functionality Verification
+
+Dashboard functionality verification employed systematic manual testing validating all designed features operational within controlled testing environment. Testing focused on feature completeness validation rather than detailed performance profiling or formal usability evaluation, appropriate for prototype demonstration scope within capstone project constraints.
+
+Testing methodology implemented structured checklist covering authentication workflows, detection management operations, device administration capabilities, map visualization features, and real-time update mechanisms. All tests conducted using Chrome 120 browser on Windows 11 desktop computer with local backend deployment via WiFi and test database populated with sample data (50 detections, 3 devices).
+
+Feature verification confirmed all authentication system components functional (user registration, login, logout, password management, role-based access control), all detection management operations working (real-time display, filtering controls, status updates, action logging), all device administration features operational (device registration, status monitoring, heartbeat tracking), all map visualization components functional (interactive map, device/detection markers, real-time updates, marker clustering), and all real-time update mechanisms working (Server-Sent Events streaming, automatic notifications, live table updates).
+
+Browser compatibility testing verified functionality across Chrome 120, Firefox 115, and Microsoft Edge 120 on Windows 11 platform, confirming standards-compliant implementation without browser-specific issues. Mobile browser testing (iOS Safari, Android Chrome) not conducted due to resource constraints though responsive design implementation suggests compatibility.
+
+Testing limitations acknowledged controlled environment scope (localhost deployment, stable WiFi, single concurrent user, small dataset) may not represent production deployment challenges including network latency, concurrent user contention, large datasets, or extended session durations. Field deployment validation remains future work extending controlled testing to realistic operational environments.
+
+3.6.10 Testing Protocol Summary
+
+Comprehensive testing protocol encompassed eight distinct evaluation categories providing multifaceted system characterization:
+
+Test 1 (Model Training & Quantization): Validation set evaluation during Stage 1 (classification head) and Stage 2 (fine-tuning), test set evaluation of final model, and float16 quantization performance comparison establishing model accuracy baselines.
+
+Test 2 (Live Deployment Accuracy): 10 samples, 3-meter distance, measure classification accuracy and false positive rate establishing model performance baseline under realistic playback conditions.
+
+Test 3 (Distance-Based Accuracy): 40 samples across 4 distances (10m, 20m, 50m, 100m), measure accuracy degradation with distance characterizing effective detection range.
+
+Test 4 (End-to-End System Accuracy): 20 samples, verify dashboard display correspondence with expected detections validating complete data pipeline reliability.
+
+Test 5 (Inference Latency): 500 automated measurements on live audio stream, quantify mean and percentile latencies establishing processing speed capabilities.
+
+Test 6 (End-to-End System Latency): 10 manual timing measurements from audio onset to dashboard display, characterize user-perceived system responsiveness including temporal filtering delay.
+
+Test 7 (Resource Consumption & Stability): 1-hour continuous monitoring session, measure CPU/RAM/temperature and validate crash-free operation establishing operational feasibility.
+
+Test 8 (Dashboard Functionality): Systematic feature verification checklist, validate all authentication, detection management, device administration, map visualization, and real-time update features operational across multiple browsers.
+
+Testing sequence executed across multi-day period with Test 1 establishing model performance baselines, Test 2 establishing live deployment accuracy, Tests 3-4 extending accuracy characterization across operational scenarios, Tests 5-6 quantifying latency characteristics, Test 7 validating extended stability, and Test 8 confirming dashboard completeness. Sequential approach enabled iterative learning where early test insights informed subsequent test protocol adjustments within structured methodology framework.
+
+Data collection methodology emphasized manual logging for accuracy tests (operator-recorded ground truth labels and detection outcomes) and automated logging for latency and resource tests (Python script CSV output files). Hybrid approach balanced precision requirements with prototype resource constraints acknowledging that fully automated testing infrastructure would improve reproducibility and statistical rigor in future work but exceeded current scope.
+
+Testing environment documentation recorded ambient conditions (temperature 22-25°C, minimal wind, partial cloud cover), network configuration (local WiFi 5 GHz, -45 dBm signal strength), and hardware configuration (Raspberry Pi 4B 4GB, INMP441 I2S microphone, development laptop backend, Chrome browser dashboard) enabling future replication and results interpretation within documented testing context.
+
+
+---
+[END OF CHAPTER 3 PART 1]
+[Continues in Chapter 3 Part 2 with sections 3.4, 3.5, and 3.7]
+---

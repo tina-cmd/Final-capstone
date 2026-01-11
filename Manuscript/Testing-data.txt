@@ -1,0 +1,659 @@
+Test 1: Live Deployment Accuracy:
+
+Starting live accuracy test...
+Make sure detection script is running on Raspberry Pi
+
+
+Test: chainsaw_1.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_1.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.88
+What was the latency (ms)?: 61.9
+Result: ✓ CORRECT
+
+Test: chainsaw_2.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_2.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.86
+What was the latency (ms)?: 31.2
+Result: ✓ CORRECT
+
+Test: chainsaw_3.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_3.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.88
+What was the latency (ms)?: 31.5
+Result: ✓ CORRECT
+
+Test: chainsaw_4.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_4.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.86
+What was the latency (ms)?: 70.1
+Result: ✓ CORRECT
+
+Test: chainsaw_5.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_5.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.89
+What was the latency (ms)?: 42.4
+Result: ✓ CORRECT
+
+Test: lawnmower_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY lawnmower_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: birds_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY birds_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: wind_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY wind_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: grinder_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY grinder_1.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.79
+What was the latency (ms)?: 29.2
+Result: ✗ INCORRECT
+
+Test: forest_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY forest_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+============================================================
+LIVE ACCURACY TEST RESULTS
+============================================================
+Total tests: 10
+Correct: 9
+Incorrect: 1
+
+Live Accuracy: 90.0%
+
+Confusion Matrix:
+  True Positives: 5
+  False Positives: 1
+  True Negatives: 4
+  False Negatives: 0
+
+Precision: 83.3%
+Recall: 100.0%
+
+Average Latency: 44 ms
+============================================================
+
+Comparison:
+Training Dataset Accuracy: 94.80%
+Live Deployment Accuracy: 90.0%
+Accuracy Gap: 4.8 percentage points
+
+
+Test 2: Distance-Based Accuracy
+Live 10meters:
+
+Starting live accuracy test...
+Make sure detection script is running on Raspberry Pi
+
+
+Test: chainsaw_1.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_1.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.85
+What was the latency (ms)?: 28.8
+Result: ✓ CORRECT
+
+Test: chainsaw_2.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_2.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.81
+What was the latency (ms)?: 28.7
+Result: ✓ CORRECT
+
+Test: chainsaw_3.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_3.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.76
+What was the latency (ms)?: 29.3
+Result: ✓ CORRECT
+
+Test: chainsaw_4.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_4.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.82
+What was the latency (ms)?: 31.3
+Result: ✓ CORRECT
+
+Test: chainsaw_5.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_5.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.82
+What was the latency (ms)?: 28.8
+Result: ✓ CORRECT
+
+Test: lawnmower_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY lawnmower_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: birds_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY birds_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: wind_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY wind_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: grinder_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY grinder_1.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.80
+What was the latency (ms)?: 28.8
+Result: ✗ INCORRECT
+
+Test: forest_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY forest_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+============================================================
+LIVE ACCURACY TEST RESULTS
+============================================================
+Total tests: 10
+Correct: 9
+Incorrect: 1
+
+Live Accuracy: 90.0%
+
+Confusion Matrix:
+  True Positives: 5
+  False Positives: 1
+  True Negatives: 4
+  False Negatives: 0
+
+Precision: 83.3%
+Recall: 100.0%
+
+Average Latency: 29 ms
+============================================================
+
+Comparison:
+Training Dataset Accuracy: 94.80%
+Live Deployment Accuracy: 90.0%
+Accuracy Gap: 4.8 percentage points
+
+
+Live 20meters:
+Starting live accuracy test...
+Make sure detection script is running on Raspberry Pi
+
+
+Test: chainsaw_1.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_1.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.80
+What was the latency (ms)?: 30.3
+Result: ✓ CORRECT
+
+Test: chainsaw_2.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_2.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.93
+What was the latency (ms)?: 30.0
+Result: ✓ CORRECT
+
+Test: chainsaw_3.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_3.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.81
+What was the latency (ms)?: 31.3
+Result: ✓ CORRECT
+
+Test: chainsaw_4.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_4.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.75
+What was the latency (ms)?: 30.8
+Result: ✓ CORRECT
+
+Test: chainsaw_5.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_5.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.83
+What was the latency (ms)?: 31.9
+Result: ✓ CORRECT
+
+Test: lawnmower_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY lawnmower_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: birds_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY birds_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: wind_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY wind_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: grinder_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY grinder_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: forest_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY forest_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+============================================================
+LIVE ACCURACY TEST RESULTS
+============================================================
+Total tests: 10
+Correct: 10
+Incorrect: 0
+
+Live Accuracy: 100.0%
+
+Confusion Matrix:
+  True Positives: 5
+  False Positives: 0
+  True Negatives: 5
+  False Negatives: 0
+
+Precision: 100.0%
+Recall: 100.0%
+
+Average Latency: 31 ms
+============================================================
+
+Comparison:
+Training Dataset Accuracy: 94.80%
+Live Deployment Accuracy: 100.0%
+Accuracy Gap: -5.2 percentage points
+
+
+
+Live 50 meters:
+Starting live accuracy test...
+Make sure detection script is running on Raspberry Pi
+
+
+Test: chainsaw_1.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_1.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.82
+What was the latency (ms)?: 30.3
+Result: ✓ CORRECT
+
+Test: chainsaw_2.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_2.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✗ INCORRECT
+
+Test: chainsaw_3.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_3.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.81
+What was the latency (ms)?: 28.6
+Result: ✓ CORRECT
+
+Test: chainsaw_4.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_4.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.79
+What was the latency (ms)?: 73.3
+Result: ✓ CORRECT
+
+Test: chainsaw_5.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_5.mp3 NOW <<
+Was detection triggered? (y/n): y
+What was the confidence score?: 0.79
+What was the latency (ms)?: 29.2
+Result: ✓ CORRECT
+
+Test: lawnmower_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY lawnmower_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: birds_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY birds_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: wind_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY wind_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: grinder_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY grinder_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: forest_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY forest_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+============================================================
+LIVE ACCURACY TEST RESULTS
+============================================================
+Total tests: 10
+Correct: 9
+Incorrect: 1
+
+Live Accuracy: 90.0%
+
+Confusion Matrix:
+  True Positives: 4
+  False Positives: 0
+  True Negatives: 5
+  False Negatives: 1
+
+Precision: 100.0%
+Recall: 80.0%
+
+Average Latency: 40 ms
+============================================================
+
+Comparison:
+Training Dataset Accuracy: 94.80%
+Live Deployment Accuracy: 90.0%
+Accuracy Gap: 4.8 percentage points
+
+
+
+
+
+Live 100meters:
+
+Starting live accuracy test...
+Make sure detection script is running on Raspberry Pi
+
+
+Test: chainsaw_1.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✗ INCORRECT
+
+Test: chainsaw_2.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_2.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✗ INCORRECT
+
+Test: chainsaw_3.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_3.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✗ INCORRECT
+
+Test: chainsaw_4.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_4.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✗ INCORRECT
+
+Test: chainsaw_5.mp3 (expected: chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY chainsaw_5.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✗ INCORRECT
+
+Test: lawnmower_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY lawnmower_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: birds_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY birds_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: wind_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY wind_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: grinder_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY grinder_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+Test: forest_1.mp3 (expected: non-chainsaw)
+Press ENTER when ready to play audio...
+
+>> PLAY forest_1.mp3 NOW <<
+Was detection triggered? (y/n): n
+Result: ✓ CORRECT
+
+============================================================
+LIVE ACCURACY TEST RESULTS
+============================================================
+Total tests: 10
+Correct: 5
+Incorrect: 5
+
+Live Accuracy: 50.0%
+
+Confusion Matrix:
+  True Positives: 0
+  False Positives: 0
+  True Negatives: 5
+  False Negatives: 5
+Recall: 0.0%
+Traceback (most recent call last):
+  File "C:\Users\tinao\OneDrive\Desktop\Capstone Final\testing\live-accuracy.py", line 91, in <module>        
+    avg_latency = sum(l for l in results['latency'] if l > 0) / sum(1 for l in results['latency'] if l > 0)   
+                  ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~   
+ZeroDivisionError: division by zero
+
+Test 3: End-to-end System Accuracy
+Tested with 10 chainsaw and 10 non-chainsaw, all chainsaws were displayed on map, the non-chainsaws were not detected, so no transmission to backend and no displaying on map.
+
+Test 4: Inference Latency
+======================================================================
+FINAL INFERENCE LATENCY STATISTICS
+======================================================================
+
+======================================================================
+INFERENCE LATENCY STATISTICS (Live Audio Stream)
+======================================================================
+Samples Collected:    500
+Mean Latency:         34.68 ms
+Std Deviation:        11.88 ms
+Min Latency:          28.42 ms
+Max Latency:          76.72 ms
+95th Percentile:      71.10 ms
+99th Percentile:      74.74 ms
+======================================================================
+
+ANALYSIS:
+Total inferences:     520
+Measurements used:    500 (excluding 20 warmup runs)
+Test duration:        ~260.0 seconds
+
+For Chapter 4 Results:
+Mean inference latency: 34.7ms
+95th percentile latency: 71.1ms
+
+Test 5: End-to-End System Latency
+======================================================================
+📊 LATENCY STATISTICS - 10 TESTS
+======================================================================
+
+Component                 Mean         Min          Max          ±Stdev
+----------------------------------------------------------------------
+📱 Inference (TFLite)            31.4        29.7        33.1         1.2
+📱 Accumulation                1946.8       896.3      4003.6       965.0
+📱 Edge Total                  1946.8       896.3      4003.6       965.0
+🖥️  Backend Processing         212.5       195.8       259.0        17.9
+🌐 Backend→Display                5.9         2.5        15.4         3.9
+🌐 Frontend Render Only           0.2         0.1         0.6         0.1
+🎯 TOTAL (Edge→Backend)        2159.3      1110.7      4199.4       954.9
+🎯 TOTAL (Edge→Display)        2165.2      1113.2      4202.0       955.2
+
+======================================================================
+🎯 END-TO-END SYSTEM PERFORMANCE
+======================================================================
+
+✅ Edge → Backend (Detection Confirmed → DB Stored)
+──────────────────────────────────────────────────────────────────────
+   Mean:      2159.3 ms  (2.159s)
+   Median:    2148.1 ms  (2.148s)
+   Min:       1110.7 ms  (1.111s)
+   Max:       4199.4 ms  (4.199s)
+   Range:     3088.8 ms
+   Stdev:      954.9 ms
+
+✅ Edge → Map Display (Detection Confirmed → Map Display)
+──────────────────────────────────────────────────────────────────────
+   Mean:      2165.2 ms  (2.165s)
+   Median:    2158.5 ms  (2.159s)
+   Min:       1113.2 ms  (1.113s)
+   Max:       4202.0 ms  (4.202s)
+   Range:     3088.8 ms
+   Stdev:      955.2 ms
+
+======================================================================
+📈 COMPONENT CONTRIBUTION (% of Total)
+======================================================================
+
+Breakdown of Edge → Backend (2159.3ms):
+──────────────────────────────────────────────────────────────────────
+  📱 Edge Device:       90.2%  (1946.8ms)  █████████████████████████████████████████████
+  🖥️  Backend Process:    9.8%  ( 212.5ms)  ████
+
+Backend→Display contribution to full E2E (2165.2ms):
+──────────────────────────────────────────────────────────────────────
+  🌐 Backend→Display:    0.3%  (   5.9ms)
+
+======================================================================
+
+
+======================================================================
+
+======================================================================
+END-TO-END LATENCY ANALYZER
+======================================================================
+
+Test 6: Resource Consumption:
+================================================================================
+1-Hour Mean Process CPU: 	69.44 % (CPU usage doesn't scale, it remains steady)
+1-Hour Mean RAM Usage:   102.59 MB (RAM usage doesn't scale, it remains steady)
+1-Hour Mean Temperature:     50.9 °C
+1-Hour Mean Inference Time: 	34.36 ms
+
+We did not include battery usage because the powerbank we used cant be determined its power content.
+
+Test 8: Dashboard Functionality.
+check the frontend and keep all are working.
+
+Test 9: 1-Hour Stability test
+Get the data from the resource consumption test. They are the same. The detections were 14, no errors. All the detections were actual chainsaw test sounds.
+
+

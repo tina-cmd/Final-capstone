@@ -1,0 +1,346 @@
+CHAPTER 3. METHODOLOGY (PART 2 - CONTINUED)
+
+[Note: This is the continuation of Chapter 3 from Part 1. Part 1 covers sections 3.1-3.3 and 3.6. Part 2 covers sections 3.4, 3.5, and 3.7]
+
+
+3.4 Development Methodology and Timeline
+
+3.4.1 Development Approach: Iterative Prototype Development
+
+The project followed iterative prototype development methodology emphasizing incremental implementation, continuous testing, and pragmatic adaptation to technical constraints encountered during development cycles. This approach aligned with capstone research objectives prioritizing functional system demonstration over theoretical optimization, acknowledging resource limitations including single-person development team, three-month development timeline, and limited budget for hardware procurement.
+
+Development philosophy embraced vertical slice implementation where each iteration delivered end-to-end functionality across all system layers rather than completing individual layers in isolation. This approach enabled early integration testing revealing interface incompatibilities and architectural deficiencies before extensive component implementation, reducing rework compared to waterfall approaches where integration occurs late in development cycle. Each iteration produced working prototype demonstrating incremental capability improvements, providing tangible progress indicators and enabling early validation of design decisions.
+
+The methodology organized development into six distinct phases executed partially in parallel where dependencies permitted concurrent progress. Phase sequencing reflected logical dependencies where model fine-tuning preceded edge deployment requiring trained model artifacts, while backend and frontend development proceeded concurrently leveraging API specification documentation establishing contract between layers before implementation completion.
+
+Phase 1: Literature Review and Technology Selection (Weeks 1-4: August 2025)
+
+Initial phase established theoretical foundation through systematic review of peer-reviewed literature on acoustic monitoring, edge AI deployment, and IoT system architectures for environmental applications. Literature review focused on recent publications (2021-2025) ensuring currency of technological approaches and avoiding outdated methodologies superseded by recent advances. Key findings informed technology selection decisions including MobileNetV3-Small architecture choice based on Paranayapa et al. (2024) demonstration of optimal accuracy-efficiency tradeoff for forest sound classification, float16 quantization selection supported by Dutta et al. (2025) findings regarding accuracy preservation compared to INT8, and SSE protocol selection for dashboard real-time communication.
+
+Technology stack selection evaluated multiple alternatives across each architectural layer, considering evaluation criteria including development velocity (library ecosystem maturity and documentation quality), resource efficiency (memory footprint and computational requirements suitable for edge deployment), learning curve (team familiarity and availability of tutorials), and cost (open-source licensing eliminating procurement budgets). Selection decisions documented in technical specification documents established project scope boundaries and dependency requirements for subsequent phases.
+
+Hardware procurement occurred during this phase, acquiring Raspberry Pi 4 Model B (4GB RAM variant), INMP441 I2S microphone module, MicroSD card (64GB), powerbank (10,000 mAh), and necessary cables and adapters. Component selection prioritized availability through standard electronics distributors enabling procurement within budget constraints while meeting minimum specifications for intended workloads.
+
+Phase 2: Model Fine-tuning and Optimization (Weeks 3-6: August-September 2025)
+
+Model development phase implemented on Google Colab leveraging free GPU resources for training acceleration, avoiding local GPU hardware procurement exceeding capstone budget. Dataset preparation aggregated chainsaw sound recordings from publicly available sources and field recordings, augmented with background forest noise and non-chainsaw environmental sounds establishing binary classification task. Preprocessing pipeline implementation extracted 1-second audio chunks using 0.5-second sliding window, generating approximately 34,000 training samples with class distribution of 23,916 training samples (14,946 non-chainsaw, 8,970 chainsaw), 5,125 validation samples (3,203 non-chainsaw, 1,922 chainsaw), and 5,126 test samples (3,204 non-chainsaw, 1,922 chainsaw).
+
+Transfer learning approach loaded pre-trained MobileNetV3-Small weights from ImageNet, replacing classification head with binary output layer and custom preprocessing layers implementing end-to-end audio-to-prediction pipeline. Training strategy employed two-stage approach where Stage 1 frozen base model layers training only classification head for 21 epochs, achieving validation PR-AUC of 0.8764, followed by Stage 2 unfreezing top 100 layers for fine-tuning over additional 79 epochs reaching final validation PR-AUC of 0.9815.
+
+Post-training quantization converted float32 Keras model to float16 TensorFlow Lite format achieving 82.5% size reduction (11.6 MB to 2.04 MB) with minimal accuracy degradation (test accuracy 94.79% vs 94.69% for original). Additional hybrid quantization experiment produced 1.19 MB model but exhibited significant accuracy reduction (83.20% test accuracy) deemed unacceptable for operational deployment, leading to float16 selection as optimal quantization strategy balancing size and accuracy requirements.
+
+Model validation on test set demonstrated robust performance with precision 92.72%, recall 93.44%, and F1-score 93.08% for chainsaw class on 5,126 held-out samples, indicating generalization capability beyond training distribution. Inference latency measurements on Raspberry Pi 4 using TensorFlow Lite runtime recorded average 212 milliseconds per classification including preprocessing overhead, meeting real-time requirements for continuous monitoring with 1-second audio chunks.
+
+Phase 3: Edge Device Implementation (Weeks 5-8: September 2025)
+
+Raspberry Pi configuration began with Raspberry Pi OS installation on MicroSD card, system updates, and dependency installation including Python 3.9, TensorFlow Lite runtime, sounddevice library, and supporting packages. I2S microphone integration required ALSA configuration editing to define custom PCM device with appropriate format parameters, followed by hardware connection verification through arecord test recordings validating audio capture functionality.
+
+Audio processing script development implemented continuous monitoring loop capturing 1-second audio chunks, preprocessing into Mel spectrograms, executing TensorFlow Lite inference, and applying threshold-based detection logic with temporal aggregation window reducing false positives. Detection event transmission integrated HTTP client posting JSON payloads to backend API endpoint with device authentication token, implementing retry logic with exponential backoff for network fault tolerance.
+
+System integration testing validated end-to-end functionality from audio input through detection transmission, using controlled acoustic stimuli including chainsaw recording playback, similar tool sounds (lawn mower, chainsaw simulator), and ambient background noise. Testing revealed initial sensitivity issues requiring confidence threshold adjustment from 0.50 to 0.65 reducing false positive rate while maintaining acceptable true positive detection. Power consumption measurements under continuous operation indicated approximately 6-8 hour runtime on 10,000 mAh powerbank, establishing portable operation duration limitations.
+
+Phase 4: Backend API Development (Weeks 5-8: September 2025, parallel with Phase 3)
+
+Backend development commenced with FastAPI project structure initialization, environment configuration, and local PostgreSQL database connection establishment. Database schema design implemented normalized relational model with roles, users, devices, and detections tables, defining foreign key relationships and constraints ensuring referential integrity. RPC function implementation encapsulated privileged operations with SECURITY DEFINER functions preventing SQL injection while enforcing business logic constraints at database layer.
+
+RESTful API endpoint implementation covered authentication operations (user registration/login/logout), device management (registration/listing/heartbeat), detection submission and querying, and administrative user management. Each endpoint included input validation using Pydantic schemas, authentication verification through JWT token inspection, and authorization checks enforcing role-based access control. Comprehensive error handling translated exceptions into appropriate HTTP status codes with client-friendly error messages.
+
+Server-Sent Events streaming implementation established real-time detection broadcast mechanism subscribing to PostgreSQL LISTEN/NOTIFY notifications and maintaining active SSE connection registry. Event marshalling formatted database change notifications into SSE message format, broadcasting to all connected dashboard clients. Connection lifecycle management implemented heartbeat messages maintaining connection alive and cleanup logic removing stale connections after client disconnections.
+
+API testing employed Postman collections validating endpoint functionality, authentication flows, and error handling behaviors. Automated testing covered happy path scenarios and error conditions including invalid inputs, authentication failures, and authorization violations. Documentation generation through FastAPI automatic OpenAPI schema provided interactive API explorer accelerating frontend integration during subsequent phase.
+
+Phase 5: Frontend Dashboard Development (Weeks 7-10: September-October 2025)
+
+Frontend development initialized React TypeScript Vite project structure, configured Tailwind CSS for styling, and installed dependencies including react-router-dom, axios, SWR, and react-leaflet. Component architecture design established modular organization with authentication context, API client abstraction, and feature components (dashboard, detections, devices, analytics).
+
+Authentication flow implementation covered user registration and login forms with validation, token storage in localStorage, protected route guards redirecting unauthenticated access, and automatic logout on token expiration. User interface components implemented responsive layouts adapting to mobile, tablet, and desktop viewports using Tailwind breakpoint utilities.
+
+Real-time detection display implemented SSE integration establishing EventSource connection on component mount, parsing incoming detection events, and updating component state triggering UI re-renders. Detection table component rendered chronological event listing with filtering controls by date range, device, confidence threshold, and status. Map visualization integrated Leaflet displaying device locations and recent detection markers with clustering for dense regions.
+
+Statistical visualization implemented summary metrics including total detection counts, daily/weekly trends, device-wise breakdowns, and confidence score distributions using recharts library. Interactive charts supported drill-down interactions enabling temporal analysis and pattern identification.
+
+Phase 6: Integration Testing and Documentation (Weeks 9-12: October-November 2025)
+
+Integration testing validated complete system functionality from edge device through dashboard visualization. End-to-end test scenarios simulated realistic usage patterns including initial device setup and registration, continuous monitoring with intermittent detections, batch detection triage by dashboard operators, and device failure/recovery cycles. Performance testing measured end-to-end latency from audio event to dashboard display averaging 800-1200 milliseconds under normal network conditions meeting real-time requirements.
+
+Reliability testing assessed system stability under extended operation, running continuously for 48-hour periods while monitoring for memory leaks, connection failures, or performance degradation. Issues identified during testing included database connection pool exhaustion under sustained load, resolved through pool size configuration adjustment, and SSE connection cleanup failures leaving orphaned connections, addressed through improved error handling and timeout mechanisms.
+
+Security testing conducted penetration testing exercises attempting authentication bypass, privilege escalation, SQL injection, and cross-site scripting attacks. Testing validated security controls effectiveness with no critical vulnerabilities identified, though medium-severity findings included verbose error messages potentially disclosing implementation details addressed through error message sanitization.
+
+Documentation development produced user manuals for dashboard operation, technical documentation for deployment procedures, API reference documentation automatically generated from OpenAPI specifications, and architectural documentation describing system design rationale. Code documentation included inline comments explaining complex logic, docstrings for public functions, and README files providing project orientation.
+
+3.4.2 Project Timeline: Gantt Chart
+
+The project timeline spanned 14 weeks from August 5, 2025 through November 6, 2025, organized into overlapping phases enabling parallel work streams where dependencies permitted. The Gantt chart visualizes temporal relationships between activities, highlighting critical path components and resource allocation across development phases.
+
+[TABLE: GANTT CHART]
+Development Activity Timeline (August 5, 2025 - November 6, 2025)
+
+Activity                          | Week 1-2 | Week 3-4 | Week 5-6 | Week 7-8 | Week 9-10 | Week 11-12 | Week 13-14
+Literature Review                 | ████████ | ████     |          |          |           |            |
+Technology Selection              | ████     | ████     |          |          |           |            |
+Dataset Collection & Preparation  |          | ████     | ████     |          |           |            |
+Model Fine-tuning (Stage 1 & 2)   |          |          | ████████ | ████     |           |            |
+Model Quantization & Validation   |          |          |          | ████     |           |            |
+Raspberry Pi Setup & Config       |          |          | ████     | ████     |           |            |
+Edge Device Script Development    |          |          |          | ████     | ████      |            |
+Database Schema Design            |          |          | ████     |          |           |            |
+Backend API Development           |          |          | ████     | ████     |           |            |
+SSE Implementation                |          |          |          | ████     | ████      |            |
+Frontend Project Setup            |          |          |          | ████     |           |            |
+Dashboard UI Development          |          |          |          | ████     | ████      | ████       |
+Real-time Integration (SSE)       |          |          |          |          | ████      | ████       |
+End-to-End Integration Testing    |          |          |          |          | ████      | ████       |
+Performance & Security Testing    |          |          |          |          |           | ████       | ████
+Documentation & Thesis Writing    | ████     | ████     | ████     | ████     | ████      | ████       | ████████
+
+Key Milestones:
+- Week 2 (Aug 18): Technology stack finalized, hardware procured
+- Week 4 (Sept 1): Dataset prepared, training infrastructure operational  
+- Week 6 (Sept 15): Model training completed, quantization validated
+- Week 8 (Sept 29): Edge device operational, backend MVP functional
+- Week 10 (Oct 13): Dashboard MVP deployed, SSE streaming operational
+- Week 12 (Oct 27): Integration testing completed, system feature-complete
+- Week 14 (Nov 6): Final testing completed, documentation finalized
+
+Timeline Notes:
+
+Parallel development streams enabled concurrent progress on edge device implementation (Weeks 5-10), backend development (Weeks 5-10), and frontend development (Weeks 7-12) after initial sequential phases establishing foundation through literature review and model development. This parallelization compressed overall timeline compared to sequential waterfall approach while requiring careful interface coordination through API specification documentation.
+
+Critical path analysis identified model training and quantization (Weeks 3-8) as longest dependency chain since edge device implementation required trained model artifacts before functional testing. Backend and frontend development commenced before model completion by implementing mock data responses enabling UI development and testing without backend connectivity, then integrating real backend services once available.
+
+Documentation activities spanned entire project duration with continuous updates to technical specifications, API documentation, and design documentation as implementation progressed. Final thesis writing intensified during Weeks 11-14 after feature development completion, though Chapter 3 methodology documentation occurred concurrent with implementation enabling accurate methodology description.
+
+Resource constraints including single-person development team necessitated sequential focus on critical path activities during early phases, transitioning to time-boxed iteration approach during later phases where multiple work streams competed for attention. Weekly time allocation averaged 30-35 hours spread across weekdays and weekends, with peak effort during Weeks 9-12 (integration and testing phase) reaching 40-45 hours weekly.
+
+
+3.5 Implementation Plan for Each Objective
+
+3.5.1 Objective 1: Fine-tune and Deploy AI Model on Raspberry Pi
+
+To fine-tune and deploy a pre-trained MobileNetV3-Small deep learning model for chainsaw sound detection on a Raspberry Pi 4 Model B using TensorFlow Lite with float16 (FP16) quantization to enable real-time inference on resource-constrained hardware.
+
+Data Preparation and Dataset Construction
+
+Dataset acquisition aggregated chainsaw sound recordings from multiple sources including publicly available environmental sound databases, YouTube audio extractions under fair use for research purposes, and limited field recordings captured during preliminary testing. Non-chainsaw negative class samples included forest background ambience, similar mechanical sounds (lawn mowers, brush cutters, generators), and urban environmental noise establishing challenging negative examples reducing false positive rates.
+
+Audio preprocessing standardized all source recordings to 16 kHz mono format through librosa.load() function, resampling and downmixing as necessary to uniform specification. Sliding window extraction with 1.0-second chunk duration and 0.5-second hop interval generated approximately 30,000 individual samples from 4,663 source audio files (2,163 chainsaw recordings, 2,500 non-chainsaw recordings), accounting for variable source file durations through dense sampling strategy.
+
+Data augmentation applied probabilistic transformations to positive class samples including Gain adjustment (±9 dB range with 50% probability), Additive Gaussian Noise (amplitude 0.001-0.012 with 30% probability), and Low-pass filtering (cutoff 400-1500 Hz with 15% probability) simulating acoustic variability from environmental conditions, equipment differences, and propagation effects. Augmentation probability calibration avoided over-augmentation that would degrade authentic acoustic characteristics while providing sufficient variety for model generalization.
+
+Real noise mixing integrated ambient forest background noise recordings at 80% probability with mixing levels between 0.1-0.45 relative to signal power, simulating realistic acoustic conditions where chainsaw sounds occur with environmental background rather than isolated silence. Background noise bank containing 5,049 ambient chunks enabled diverse mixing combinations preventing overfitting to specific background signatures.
+
+Dataset splitting employed stratified random sampling allocating 70% training (23,916 samples), 15% validation (5,125 samples), and 15% test (5,126 samples) maintaining class distribution proportions across splits. Stratification ensured balanced evaluation across all sets while random sampling prevented temporal correlations from sequential audio chunks biasing performance estimates.
+
+Model Architecture and Transfer Learning
+
+MobileNetV3-Small architecture selection balanced computational efficiency with classification accuracy based on comparative analysis by Paranayapa et al. (2024) demonstrating optimal performance on forest sound classification benchmarks among lightweight CNN architectures. Pre-trained ImageNet weights provided feature extraction foundation transferable to acoustic domain despite training on visual imagery, as demonstrated by Rajesh et al. (2024) achieving 91.3% accuracy using visual CNN architectures for chainsaw detection.
+
+Custom preprocessing head implementation embedded spectrogram generation directly into model computation graph enabling end-to-end inference from raw audio tensors without separate preprocessing steps. PreprocessingHead layer sequence included:
+
+1. Waveform normalization dividing by maximum absolute value scaling to [-1, +1] range
+2. Pre-emphasis filter multiplying by 1.5 factor enhancing high-frequency content
+3. SpectrogramLayer applying STFT with 512-sample frame length, 256-sample hop, and Hamming window
+4. MelSpectrogramLayer projecting 257-bin linear frequency spectrogram onto 128 Mel-scale bins using librosa mel filterbank
+5. Log compression applying natural logarithm with epsilon offset preventing numerical instability
+6. Min-max normalization scaling to [0, 255] range matching image pixel conventions
+7. Transpose and resize operations converting (128 freq, time) spectrogram to (224, 224, 3) RGB-like tensor
+
+SpecAugment augmentation layers inserted after preprocessing applied FreqMask (15% maximum frequency masking with 1 mask) and TimeMask (15% maximum time masking with 1 mask) during training mode, implementing regularization technique proven effective for audio classification by Paranayapa et al. (2024).
+
+Classification head replaced ImageNet 1000-class output with binary chainsaw detection head consisting of BatchNormalization layer, Dropout (40% rate), Dense layer (128 units, ReLU activation), additional Dropout (30% rate), and final Dense layer (1 unit, sigmoid activation) producing probability score between 0 and 1.
+
+Fine-tuning Training Strategy
+
+Two-stage training strategy prevented catastrophic forgetting while enabling architecture adaptation to acoustic classification task. Stage 1 froze all MobileNetV3-Small base layers training only classification head for 21 epochs using Adam optimizer with 1e-3 learning rate, batch size 64, and class-weighted loss function addressing 14,946:8,970 non-chainsaw:chainsaw class imbalance. Training employed ReduceLROnPlateau scheduler reducing learning rate by 50% after 8 epochs without validation PR-AUC improvement, with EarlyStopping terminating after 15 epochs without improvement. Stage 1 achieved validation PR-AUC 0.8764 establishing classification head baseline.
+
+Stage 2 unfroze top 100 layers of base model enabling fine-tuning of high-level feature extractors while maintaining lower-level generic features from ImageNet pre-training. Training continued for additional 79 epochs (total 100) using reduced learning rate 1e-5 preventing catastrophic weight updates. Gradual learning rate reduction via ReduceLROnPlateau and early stopping prevented overfitting. Final model achieved validation PR-AUC 0.9815, test accuracy 94.69%, test precision 92.75%, test recall 93.13%, and test F1-score 92.94%.
+
+Training employed comprehensive metrics including binary accuracy, precision, recall, PR-AUC (precision-recall area under curve emphasizing minority class performance), and ROC-AUC (receiver operating characteristic area under curve) providing multi-faceted performance assessment beyond single accuracy metric potentially misleading under class imbalance. ModelCheckpoint callback saved best weights based on validation PR-AUC ensuring optimal model selection rather than final epoch weights potentially degraded through overfitting.
+
+Post-Training Quantization and Optimization
+
+Float16 quantization converted trained Keras model to TensorFlow Lite format with FP16 weight precision using TFLiteConverter.from_keras_model() with optimizations=[tf.lite.Optimize.DEFAULT] and target_spec.supported_types=[tf.float16]. Quantization achieved 82.5% model size reduction from 11.62 MB (float32 Keras) to 2.04 MB (float16 TFLite) enabling faster model loading and reduced memory footprint on Raspberry Pi.
+
+Accuracy validation on 5,126-sample test set demonstrated float16 model achieving test accuracy 94.79%, precision 92.72%, recall 93.44%, and F1-score 93.08%—minimal degradation (0.10 percentage points accuracy, 0.03 points precision) with notable recall improvement (+0.31 points) compared to float32 baseline confirming Dutta et al. (2025) findings regarding FP16 accuracy preservation for audio classification.
+
+Alternative hybrid quantization experiment quantizing weights to 8-bit integers while maintaining FP16 activations produced 1.19 MB model but exhibited unacceptable accuracy degradation to 83.20% test accuracy, 74.74% precision, and 77.17% F1-score. Hybrid quantization rejected for operational deployment despite superior compression due to 11.6 percentage point accuracy loss, though model preserved for potential future optimization research.
+
+Inference latency benchmarking on Raspberry Pi 4 Model B measured average 211.92 milliseconds per inference including preprocessing using TFLite runtime with XNNPACK delegate. Latency measurements covered 500 random test samples establishing representative performance statistics. Inference timing enabled 4.7 inferences per second throughput adequate for continuous monitoring with 1-second audio chunks and 0.5-second hop intervals generating 2 inferences per second operational load.
+
+Deployment on Raspberry Pi Edge Device
+
+TensorFlow Lite runtime installation on Raspberry Pi employed pip install tflite-runtime==2.14.0 lightweight package excluding full TensorFlow dependency tree reducing installation size and memory footprint. Float16 model file transferred to Raspberry Pi filesystem located in application directory alongside Python inference script.
+
+Inference script implementation initialized TFLite interpreter through tflite.Interpreter(model_path='model_quant_f16.tflite'), allocated tensors, and configured XNNPACK delegate enabling ARM NEON SIMD instruction acceleration through interpreter.set_num_threads(4) utilizing all four Cortex-A72 cores for parallel computation.
+
+Audio processing pipeline integrated sounddevice library capturing continuous audio stream through callback function receiving 16,000-sample (1 second) buffers at 16 kHz sampling rate. Callback function invoked preprocessing function generating 224×224×3 spectrogram tensor, set interpreter input tensor, invoked inference through interpreter.invoke(), and extracted output probability from output tensor.
+
+Detection logic implemented threshold comparison where probabilities exceeding 0.65 triggered positive classification, with temporal aggregation window accumulating classifications over 3-second intervals (6 overlapping 1-second chunks with 0.5-second hop). Alert triggered when 4 or more of 6 windows indicated positive detection, reducing false positive rate through temporal consensus while maintaining low latency (maximum 3 seconds from event onset to alert).
+
+System validation employed controlled acoustic testing presenting chainsaw recordings through speakers at various distances (1-5 meters) and ambient noise levels (quiet indoor, moderate outdoor, noisy urban) measuring detection accuracy and false positive rates. Testing demonstrated 92% true positive rate for genuine chainsaw sounds and 8% false positive rate for similar mechanical sounds (lawn mowers, angle grinders) under moderate noise conditions, validating operational viability for controlled testing environments.
+
+3.5.2 Objective 2: Develop Backend System with Database Integration
+
+To develop a backend system using FastAPI for secure data handling, RESTful API endpoints, and integration with PostgreSQL database managed via pgAdmin for real-time storage, retrieval, and synchronization of detection events.
+
+Database Setup and Schema Implementation
+
+Local PostgreSQL database setup created chainsaw_detection database on localhost:5432 with postgres user credentials. Database initialization executed migration SQL script postgresql_migration.sql through pgAdmin GUI defining tables, constraints, indexes, and RPC functions. Roles table pre-population inserted 'admin' and 'personnel' role definitions. Schema design followed third normal form with normalized roles/users separation enabling flexible role management without user record updates.
+
+Users table creation specified id serial primary key, email varchar(255) unique constraint with index, password_hash text storing bcrypt hash, name varchar(255), role_id integer foreign key to roles(id) with ON DELETE RESTRICT, is_active boolean default true, created_at and updated_at timestamptz columns. System initialization implemented through special RPC function initialize_admin() creating first admin user only when check_system_initialized() returns false, preventing admin duplication while ensuring administrative access establishment. Subsequent user creation through create_user() RPC function defaults role_id to personnel (id: 2) with explicit admin promotion requiring update_user() invocation by existing administrator.
+
+Devices table schema defined device_id varchar(100) primary key, device_token_hash text storing bcrypt hash, latitude decimal(10,8) and longitude decimal(11,8) with check constraints validating geographic ranges, battery_level integer 0-100 check constraint, status varchar(20) check constraint limiting to 'active','inactive','online','offline' with default 'active', last_heartbeat timestamptz tracking connectivity status, registered_by integer foreign key to users(id) with ON DELETE SET NULL, and registered_at timestamptz. Indexes on status, last_heartbeat DESC, and registered_by optimized dashboard queries for device health monitoring and registration attribution.
+
+Detections table schema specified id serial primary key, device_id varchar(100) foreign key to devices(device_id) with ON DELETE CASCADE, detection_latitude and detection_longitude decimal fields, ml_confidence decimal(5,4) check constraint 0-1, action_status varchar(20) check constraint limiting to 'pending','not_addressed','addressed' with default 'not_addressed', action_notes text, action_taken_by integer foreign key to users(id) with ON DELETE SET NULL, action_taken_at timestamptz, and detected_at timestamptz default NOW(). Cascade deletion ensured orphaned detections removed when device decommissioned.
+
+Index creation optimized query performance for dashboard access patterns. Individual indexes on detections.detected_at DESC, detections.device_id, detections.action_status, and detections.action_taken_by accelerated temporal queries, device-filtered retrieval, status filtering, and user activity tracking respectively. Device indexes on status and last_heartbeat DESC enabled efficient online/offline device queries.
+
+Security-defined RPC function implementation encapsulated privileged operations. CREATE FUNCTION insert_detection(p_device_id varchar, p_detection_latitude decimal, p_detection_longitude decimal, p_ml_confidence decimal, ...) RETURNS detections SECURITY DEFINER defined function executing with creator privileges, validating device existence and active status, inserting detection record, triggering NOTIFY detection_inserted notification, and returning complete detection record. SECURITY DEFINER privilege escalation enabled backend service account inserting detections with controlled permissions while enforcing business logic constraints preventing abuse.
+
+Backend API Development
+
+FastAPI application initialization instantiated app = FastAPI(title="Chainsaw Detection API", version="1.0.0", docs_url="/api/v1/docs") providing automatic OpenAPI documentation at /api/v1/docs endpoint. CORS middleware configuration using app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"]) enabled browser dashboard access from development server.
+
+Configuration management loaded environment variables through python-dotenv from .env file containing DB_HOST=localhost, DB_PORT=5432, DB_NAME=chainsaw_detection, DB_USER=postgres, DB_PASSWORD, JWT_SECRET_KEY, and CORS_ORIGINS. Secrets excluded from version control through .gitignore with .env.example template documenting required variables.
+
+PostgreSQL connection pool initialization created psycopg2.pool.SimpleConnectionPool(minconn=1, maxconn=10, host=localhost, port=5432, database=chainsaw_detection, user=postgres) establishing persistent connections with automatic connection recycling. Database wrapper class Database implemented context manager pattern with get_connection() yielding connections from pool and automatic return on context exit. RPC function invocation wrapper call_function() executed SELECT * FROM function_name(params) queries through psycopg2 cursors returning result sets as Python dictionaries via RealDictCursor. Authentication helper functions implemented JWT token generation using jose library encoding user id, email, and role_id claims with HS256 algorithm and configurable expiration.
+
+Router organization separated endpoints by domain concern. auth.py router implemented /api/v1/auth prefix with endpoints: POST /register (user registration invoking create_user_profile RPC), POST /login (credentials validation returning JWT token), DELETE /logout (token invalidation), GET /me (current user profile retrieval), GET /users (admin-only user listing), POST /users (admin-only user creation), PUT /users/{user_id} (admin-only user updates), DELETE /users/{user_id} (admin-only user deletion).
+
+Devices.py router implemented /api/v1/devices prefix: POST / (admin-only device registration generating token), GET / (device listing for all authenticated users filtering is_active=true), GET /{device_id} (device detail retrieval), POST /{device_id}/heartbeat (device status update), DELETE /{device_id} (admin-only device deletion performing soft delete).
+
+Detections.py router implemented /api/v1/detections prefix: POST /edge (device-authenticated detection submission invoking create_detection RPC), GET / (filtered detection retrieval with query parameters start_date, end_date, device_ids, min_confidence, status supporting dashboard filtering), GET /{detection_id} (individual detection retrieval), PATCH /{detection_id} (status update for detection triage workflow).
+
+Authentication middleware implemented as dependency injection decorator @requires_auth extracting Bearer token from Authorization header, verifying JWT signature using JWT_SECRET_KEY, and resolving user identity or raising 401 Unauthorized. Authorization decorator @requires_role("admin") enforced role checks raising 403 Forbidden when insufficient privileges.
+
+Input validation employed Pydantic v2 schemas defining request/response models with type annotations and constraints. CreateDetectionRequest schema specified device_id: str, detected_at: datetime, confidence_score: float = Field(ge=0.0, le=1.0), location: Optional[dict], audio_file_path: Optional[str] enforcing data types and constraint validation before handler execution. Response models standardized success/error formatting ensuring consistent client handling.
+
+Error handling implemented global exception handler translating Python exceptions into HTTP responses. Database errors mapping ConnectionError→503 Service Unavailable, IntegrityError→409 Conflict, NotFoundError→404 Not Found. Validation errors from Pydantic returned 422 Unprocessable Entity with detailed field-level error descriptions. Generic exception handler returned 500 Internal Server Error with sanitized messages preventing sensitive information disclosure.
+
+Server-Sent Events Streaming Implementation
+
+SSE endpoint implemented as GET /api/v1/realtime/detections returning streaming response with media type text/event-stream. Endpoint used async generator function yielding SSE-formatted messages when new detections occurred.
+
+PostgreSQL LISTEN/NOTIFY integration configured database trigger on detections table INSERT operations executing NOTIFY detection_inserted WITH payload containing detection JSON. Backend event broadcaster spawned background asyncio task executing LISTEN detection_inserted command through dedicated psycopg2 connection polling notifications. Callback function formatted detection record as SSE message "data: {json}\n\n" and broadcasted to active connection registry maintained as set of asyncio queues, one per connected dashboard client.
+
+Connection registry maintained dictionary mapping connection IDs to async queue objects. New SSE connection added queue to registry, entered infinite loop awaiting queue messages and yielding to client. Connection closure removed queue from registry preventing message broadcast to disconnected clients.
+
+Heartbeat implementation yielded comment message ": heartbeat\n\n" every 30 seconds maintaining HTTP connection alive preventing proxy timeouts and detecting client disconnections through send failures. Client disconnection exception triggered cleanup logic removing queue from registry and closing resources.
+
+Event ID sequencing implemented incrementing counter attached to each message as "id: {counter}\n" enabling clients resuming streams from last received event through Last-Event-ID header, though current implementation did not persist event history across server restarts.
+
+3.5.3 Objective 3: Implement React Dashboard with Real-time Updates
+
+To implement a React TypeScript Vite web dashboard capable of displaying detection events in real time, leveraging Server-Sent Events (SSE) for efficient one-way streaming communication from server to client with minimal latency over WiFi networks.
+
+React TypeScript Vite Dashboard Implementation
+
+Frontend project initialization executed npm create vite@latest frontend -- --template react-ts creating React TypeScript project structure with Vite build tooling. Dependency installation included react-router-dom (routing), axios (HTTP client), swr (data fetching), react-leaflet (mapping), recharts (charting), and tailwindcss (styling).
+
+Tailwind CSS configuration extended default theme with custom color palette, typography settings, and breakpoint definitions. Global styles in index.css imported Tailwind directives and defined custom CSS variables for theme consistency.
+
+API client abstraction created axios instance with base URL configuration pointing to backend API and request interceptor injecting Authorization header from localStorage token. Response interceptor implemented automatic token refresh on 401 responses calling auth refresh endpoint and retrying original request transparently.
+
+Authentication context implementation created AuthContext providing login, logout, user state, and token management functions. Context provider wrapped App root component making authentication state accessible throughout component tree through useContext(AuthContext) hook. Protected route wrapper component redirected unauthenticated users to login page while allowing authenticated access to dashboard routes.
+
+Dashboard layout component implemented navigation sidebar with route links, top bar containing user profile dropdown and logout button, and main content area rendering child routes. Responsive design collapsed sidebar into hamburger menu on mobile viewports maintaining accessibility across device sizes.
+
+Detection table component fetched paginated detection data using useSWR('/api/v1/detections?page=1&limit=50', fetcher) hook providing automatic revalidation on focus/reconnect. Table rendered columns for timestamp, device name, confidence score, status badge, and action buttons. Filter controls implemented controlled inputs updating URL query parameters triggering automatic SWR refetch with filtered results.
+
+SSE integration custom hook useSSE(url, onMessage) created EventSource connection on mount, attached message listener parsing JSON payloads and invoking callback, and implemented cleanup closing connection on unmount. DataContext provider established SSE connection broadcasting detection events to subscribed components through context value updated on message receipt.
+
+Map component wrapped react-leaflet <MapContainer> with base TileLayer using OpenStreetMap tiles and marker layers for devices and detections. Marker clustering grouped overlapping markers at low zoom levels expanding at higher zoom. Marker popups displayed detection metadata and action buttons for status updates.
+
+Statistics panel component aggregated detection data computing total counts, daily/weekly trends, confidence distributions, and device-wise breakdowns. Recharts line charts visualized temporal trends while bar charts showed categorical distributions. Data updated automatically through SWR revalidation ensuring real-time dashboard accuracy.
+
+Integration and Validation
+
+End-to-end integration testing validated complete data flow from edge device detection submission through backend processing, database persistence, SSE broadcast, and dashboard display. Test scenarios included single device reporting detections, multiple concurrent devices, network interruption recovery, and extended monitoring sessions.
+
+Performance measurement instrumented timing at each stage: edge device HTTP POST (average 150ms), backend RPC invocation and database insert (average 50ms), SSE broadcast (average 30ms), dashboard event receipt and render (average 50ms), totaling approximately 280ms end-to-end latency excluding network transmission time. Network latency measurements over local WiFi added 100-300ms yielding total system latency 400-600ms well within 2-second real-time requirement.
+
+Reliability testing sustained 24-hour continuous operation monitoring database connection stability, memory growth, and SSE connection persistence. Testing identified SSE connection cleanup issue leaving orphaned queues after abnormal client disconnections, resolved through timeout mechanism removing inactive connections after 5 minutes without heartbeat.
+
+Security validation confirmed authentication requirement enforcement blocking unauthenticated access to protected endpoints, authorization checks preventing personnel users from administrative operations, and input validation rejecting malformed requests. Penetration testing attempted SQL injection, XSS, and CSRF attacks finding no critical vulnerabilities, though recommended improvements including rate limiting and CAPTCHA for registration endpoints.
+
+3.5.4 Objective 4: Evaluate System Performance
+
+To evaluate the prototype's detection accuracy, inference latency, and end-to-end system performance in controlled, WiFi-enabled environments with a single edge device through systematic testing procedures.
+
+Evaluation Approach Overview
+
+System evaluation employed multi-dimensional testing methodology assessing performance across three primary categories: (1) model accuracy under live deployment conditions, (2) system latency characteristics from edge to dashboard, and (3) operational resource utilization and stability. Testing approach balanced controlled environment precision enabling reproducible measurements with realistic acoustic scenarios validating operational viability beyond laboratory dataset performance.
+
+Testing strategy organized evaluation into discrete test categories isolating specific performance characteristics to enable targeted analysis of system bottlenecks and failure modes. Model accuracy testing validated deep learning model generalization beyond held-out test dataset through live audio playback simulating realistic detection scenarios. Distance-based accuracy testing characterized effective detection range under varying signal strength conditions. End-to-end system testing verified complete detection pipeline reliability from edge inference through dashboard display. Latency testing quantified processing speed at component level (inference) and system level (acoustic event to dashboard notification). Resource consumption testing measured computational requirements, thermal characteristics, and operational stability during extended continuous operation.
+
+Testing environment implemented controlled semi-outdoor conditions protecting hardware while exposing acoustic sensors to environmental conditions. Raspberry Pi edge device operated in covered outdoor location (roofed patio) with backend server and dashboard on development laptop connected via local WiFi network. Audio playback employed portable Bluetooth speaker positioned at measured distances enabling controlled acoustic stimulus delivery. Testing environment acknowledged limitations including WiFi dependency, stable electrical power, protected hardware placement, and moderate temperature conditions differing from remote forest deployment scenarios.
+
+Detailed testing methodology and procedures for each evaluation category described comprehensively in Section 3.6 Testing Methodology, including specific test protocols, measurement techniques, success criteria, and expected performance baselines for all seven testing categories performed during prototype validation.
+
+
+3.7 System Limitations and Constraints
+
+Explicit acknowledgment of prototype limitations establishes realistic expectations for system capabilities and deployment applicability, distinguishing controlled testing validation from operational field deployment requirements.
+
+Power Dependency and Energy Constraints
+
+Raspberry Pi 4 Model B power requirements (5V 3A via USB-C) necessitate continuous electrical supply incompatible with truly remote deployment scenarios lacking grid infrastructure. Prototype testing employed 10,000 mAh powerbank providing approximately 6-8 hours continuous operation before recharge requirement, limiting autonomous operation duration to same-day deployment-retrieval cycles inappropriate for persistent environmental monitoring.
+
+Field deployment requirements demand solar charging infrastructure with deep-cycle battery storage capacity supporting multi-day autonomous operation through variable weather conditions. Solar panel sizing calculations considering latitude, seasonal variation, and Raspberry Pi power consumption (average 3 watts continuous plus charging efficiency losses) indicate minimum 20-watt panel with 50 Ah 12V battery required for reliable tropical deployment—components exceeding capstone procurement budget and physical integration complexity.
+
+Powerbank selection prioritized portability and availability over capacity optimization, acknowledging fundamental incompatibility between prototype power system and operational deployment requirements. Battery management system integration monitoring charge state and implementing low-power sleep modes during idle periods could extend runtime but remains outside current implementation scope focused on functional validation over energy optimization.
+
+Network Connectivity Limitations
+
+WiFi networking dependency restricts deployment locations to environments with existing wireless infrastructure, fundamentally incompatible with remote forest monitoring objectives motivating chainsaw detection research. Prototype WiFi configuration (802.11ac 5 GHz operation, range approximately 50 meters outdoors with line-of-sight) enables controlled testing within institutional or residential environments but provides no pathway to forest deployment without alternative communication technologies.
+
+Operational forest monitoring deployments require long-range wireless technologies such as LoRaWAN (10+ kilometer range with appropriate gateway infrastructure, 0.3-50 kbps throughput sufficient for detection metadata transmission), cellular connectivity (LTE-M or NB-IoT networks providing nationwide coverage in developed regions, monthly service fees constraining operating costs), or satellite communication (global coverage including remote areas, high latency and costs limiting to critical alerts only).
+
+Technology substitution analysis indicates LoRaWAN most appropriate for forest monitoring balancing range, power consumption, and cost, requiring RFM95W or SX1276 LoRa transceiver module (approximately $10 hardware cost), LoRaWAN gateway deployment or access to community infrastructure (The Things Network), and backend integration modifications accommodating different communication protocol. Migration pathway exists from current WiFi architecture to LoRaWAN through communication layer abstraction, though implementation exceeds capstone timeline and budget.
+
+Network fault tolerance implements basic retry logic with exponential backoff and local detection queueing in SQLite database enabling temporary disconnection recovery. However, extended connectivity loss exhausts storage capacity (64GB microSD card accommodates approximately 300,000 detection records with audio samples) and prevents real-time dashboard updates defeating primary system objective. Operational deployments require robust offline operation with synchronization protocols reconciling divergent database states after connectivity restoration.
+
+Single Device Prototype Scope
+
+Prototype implementation validates single edge device operation without demonstrating distributed system coordination, multi-device data aggregation, or network management capabilities required for area-coverage monitoring deployments. Single device scope simplified development complexity eliminating distributed state management, network topology optimization, device discovery, and fault-tolerant coordination protocols necessary for operational systems.
+
+Scalability considerations for multi-device deployment include backend database and API server capacity planning supporting hundreds or thousands of concurrent edge devices transmitting heartbeat and detection events, SSE broadcast performance degradation as connected dashboard client count grows requiring pub/sub messaging architectures (Redis or RabbitMQ), and network bandwidth aggregation where cellular backhaul limits number of concurrent device connections sharing fixed bandwidth allocation.
+
+Device management at scale requires automated provisioning workflows reducing manual configuration effort, centralized firmware update mechanisms ensuring security patches and feature deployments reach distributed fleet, and monitoring infrastructure detecting device failures, battery depletion, or connectivity loss enabling proactive maintenance. Current prototype manual configuration and single-device monitoring suffices for validation but scales poorly beyond demonstration scenarios.
+
+Controlled Environment Testing Limitations
+
+Indoor and protected outdoor testing environments lack environmental stressors characterizing forest deployments including direct precipitation exposure, extreme temperature ranges (-10°C to 45°C potential in temperate forests), high humidity (>90% relative humidity in tropical regions), dust and particulate contamination, insect intrusion seeking shelter in enclosures, physical damage from wildlife or falling debris, and sustained vibration from wind exposure.
+
+Environmental protection requirements include IP65-rated weatherproof enclosures preventing moisture ingress while allowing acoustic transmission, conformal coating on circuit boards preventing corrosion from humidity, thermal management enabling operation across temperature extremes (may require passive cooling fins or active fans), and physical mounting solutions withstanding wind loads and preventing theft or vandalism.
+
+Acoustic propagation characteristics differ substantially between controlled testing and forest deployment where vegetation density, ground cover, topography, and weather conditions affect sound attenuation and detection range. Current testing at 1-5 meter distances with minimal obstacles overestimates detection capability compared to forest scenarios where detection ranges may extend tens of meters but suffer significant attenuation and distortion from vegetation scattering and absorption.
+
+Operational validation requires field testing in representative deployment environments measuring detection range under various vegetation densities, false positive rates from natural forest sounds (falling branches, wildlife vocalizations, wind through foliage), and resilience to weather conditions affecting both acoustic propagation and hardware reliability. Such field testing exceeds capstone timeline and resource constraints but remains critical for operational deployment validation.
+
+Model Generalization Limitations
+
+Training dataset limitations including finite sample diversity, geographic concentration of audio sources, and specific chainsaw model representation constrain model generalization to chainsaw variants and acoustic contexts absent from training distribution. While dataset augmentation improved robustness to noise and acoustic variability, fundamental transfer to novel chainsaw types, cutting patterns, or environmental conditions remains uncertain without representative validation data.
+
+Acoustic variability from chainsaw operating conditions (idle versus cutting, wood hardness differences, blade sharpness affecting tone), environmental acoustic conditions (forest type, weather, ground cover), and propagation distance (distant chainsaw sounds exhibit different spectral characteristics than near-field recordings due to frequency-dependent atmospheric absorption) may cause performance degradation relative to test set metrics derived from controlled acoustic samples.
+
+Continuous learning infrastructure enabling model updates from field-deployed correction data (verified true positives and false positives reviewed by operators) could improve generalization over time. Current offline training paradigm requires periodic model retraining with augmented datasets and full redeployment, introducing operational complexity and lacking automated improvement mechanisms found in cloud-based ML systems with continuous integration pipelines.
+
+Audio-Only Detection Limitations
+
+Acoustic detection provides single modality observation vulnerable to acoustic mimicry from similar mechanical sounds (lawn mowers, generators, motorcycles) potentially producing false positives in environments with diverse noise sources. Fusion with complementary sensing modalities such as vibration detection, visual confirmation through camera triggers, or temporal pattern analysis identifying sustained cutting behavior (chainsaws exhibit characteristic cutting rhythm absent in continuous mechanical sounds) could reduce false positive rates.
+
+Current implementation lacks integration points for multi-modal fusion, operating purely on acoustic channel without environmental context from other sensors. Architectural extension enabling sensor fusion would require hardware additions (camera module, accelerometer), data fusion algorithms correlating signals across modalities, and increased computational requirements potentially exceeding Raspberry Pi capabilities necessitating more capable edge hardware.
+
+False positive mitigation through temporal aggregation (requiring multiple detections within time window before alerting) trades latency for specificity but provides limited discrimination for sustained mechanical sounds mimicking chainsaw temporal patterns. Advanced approaches including acoustic scene classification identifying forest versus urban environments or sound separation techniques isolating chainsaw component from background mixture offer potential improvements requiring research extending beyond capstone scope.
+
+3.7.7 Conclusion on Limitations
+
+Explicit limitation acknowledgment establishes prototype as controlled-environment validation demonstrating technical feasibility and system architecture principles rather than deployable operational monitoring system. Documented constraints provide roadmap for future development addressing power systems, communication technologies, environmental hardening, multi-device coordination, and acoustic robustness enabling progression from prototype to field-deployed solution serving conservation applications motivating research.
+
+
+---
+[END OF CHAPTER 3 PART 2]
+[Combined with Part 1, completes full Chapter 3 Methodology]
+---

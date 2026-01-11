@@ -1,0 +1,327 @@
+# Install/Upgrade required libraries
+!pip install --upgrade librosa==0.10.1 soundfile==0.12.1 tqdm==4.66.5 scikit-learn==1.5.1 audiomentations==0.32.0 numpy google-colab
+
+import os
+# Suppress TensorFlow/Librosa warnings if needed
+os.environ['TF_CPP_MIN_LOG_LEVEL'] = '2'
+import warnings
+warnings.filterwarnings("ignore", category=UserWarning)
+
+import numpy as np
+import librosa
+from collections import Counter
+from sklearn.model_selection import train_test_split
+import os.path as osp
+from google.colab import drive
+from tqdm import tqdm
+from audiomentations import Compose, AddGaussianNoise, LowPassFilter, Gain
+import gc
+import math
+import random
+try:
+    import soundfile as sf
+except ImportError:
+    print("soundfile not found, installing...")
+    !pip install soundfile
+    import soundfile as sf
+
+# =========================
+# Config and Drive Mount
+# =========================
+print("[INFO] Mounting Google Drive...")
+try:
+    drive.mount('/content/drive', force_remount=True)
+    print("[INFO] Google Drive mounted.")
+except Exception as e:
+    print(f"[WARNING] Drive mount failed: {e}")
+    raise RuntimeError("Failed to mount Drive")
+
+class Config:
+    def __init__(self):
+        # Configuration for 1-second chunks
+        self.SR = 16000
+        self.CHUNK_DURATION_S = 1.0 # Duration of each audio chunk to save
+
+        # --- SLIDING WINDOW PARAMETERS ---
+        self.HOP_DURATION_S = 0.5 # Extract a 1s chunk every 0.5s
+
+        # --- FAINT AUDIO THRESHOLD ---
+        # Files longer than this (in seconds) will NOT have standard augmentation applied
+        # (assuming longer files contain the 'faint' recordings)
+        self.FAINT_DURATION_THRESHOLD_S = 3.0 # Keeping this logic
+
+        # --- NOISE MIXING CONFIG ---
+        self.NOISE_MIX_PROBABILITY = 0.80 # 80% chance to mix noise into *every* chunk
+        self.NOISE_MIX_MIN_LEVEL = 0.1 # Min volume of noise relative to signal
+        # --- ADJUSTED: Reduced max noise level ---
+        self.NOISE_MIX_MAX_LEVEL = 0.45 # Max volume of noise relative to signal (was 0.6)
+
+        # --- REMOVED DATASET TARGET ---
+        # Will now process all available files
+
+        # --- PATHS ---
+        self.base_dir = '/content/drive/MyDrive/Thesis Final/dataset/improved_dataset'
+        self.chainsaw_dir = osp.join(self.base_dir, 'chainsaw_3s')
+        self.non_chainsaw_dir = osp.join(self.base_dir, 'non_chainsaw_3s') # Hard negatives
+        self.noise_dir = osp.join(self.base_dir, 'background_noise') # Ambient noise
+
+        # --- OUTPUT ---
+        # --- UPDATED: Directory name reflects 'full_gentle' ---
+        self.output_dir = osp.join(self.base_dir, 'nov11_dataset')
+        # --- UPDATED: Filename reflects 'full_gentle' ---
+        self.split_path = osp.join(self.output_dir, f'final_dataset_nov10.npz')
+
+        os.makedirs(self.output_dir, exist_ok=True)
+
+cfg = Config()
+print(f"[INFO] Config: SR={cfg.SR}, Chunk={cfg.CHUNK_DURATION_S}s, Hop={cfg.HOP_DURATION_S}s")
+print(f"[INFO] Processing ALL valid files from input directories.")
+print(f"[INFO] Noise Source: {cfg.noise_dir}")
+print(f"[INFO] Selective Augmentation: Chainsaw files > {cfg.FAINT_DURATION_THRESHOLD_S}s will NOT be augmented (only noise mixed).")
+print(f"[INFO] Noise Mixing: {int(cfg.NOISE_MIX_PROBABILITY*100)}% chance to mix real noise (Max Level: {cfg.NOISE_MIX_MAX_LEVEL}) into ALL chunks.")
+
+# Calculate samples for sliding window
+HOP_SAMPLES = int(cfg.SR * cfg.HOP_DURATION_S)
+CHUNK_SAMPLES = int(cfg.SR * cfg.CHUNK_DURATION_S)
+
+# =========================
+# Augmentation Pipeline (Applied to raw audio before saving)
+# =========================
+# --- ADJUSTED: Gentler parameters ---
+augment_chain_positive = Compose([
+    Gain(min_gain_in_db=-9, max_gain_in_db=-4, p=0.5), # Was -12
+    AddGaussianNoise(min_amplitude=0.001, max_amplitude=0.012, p=0.3), # Was 0.015
+    LowPassFilter(min_cutoff_freq=400, max_cutoff_freq=1500, p=0.15) # Was 0.2
+])
+
+
+# ======================================================================
+# --- Raw Audio Chunk Extraction (Keeping Selective Augmentation) ---
+# ======================================================================
+def extract_raw_audio_chunks_from_file(file_path, duration, cfg=cfg, is_chainsaw=False, noise_bank=None):
+    """
+    Loads audio, applies sliding window, extracts 1-second raw audio chunks.
+    If is_chainsaw=True AND duration <= FAINT_THRESHOLD: applies standard augs probabilistically.
+    If noise_bank provided: mixes real noise probabilistically (for ALL classes).
+    """
+    if not osp.exists(file_path):
+        return []
+
+    try:
+        y_full, sr = librosa.load(file_path, sr=cfg.SR)
+
+        if len(y_full) < CHUNK_SAMPLES:
+            y_full = np.pad(y_full, (0, CHUNK_SAMPLES - len(y_full)), mode='constant')
+
+        audio_chunk_list = []
+
+        # --- Iterate with a sliding window ---
+        for start_idx in range(0, len(y_full) - CHUNK_SAMPLES + 1, HOP_SAMPLES):
+            y_segment_np = y_full[start_idx : start_idx + CHUNK_SAMPLES].copy().astype(np.float32)
+
+            # --- START Processing for a single 1s segment ---
+
+            # 1. Apply standard augmentations (ONLY for NON-FAINT positive class, probabilistically)
+            apply_augment_for_this_chunk = False
+            if is_chainsaw and duration <= cfg.FAINT_DURATION_THRESHOLD_S:
+                apply_augment_for_this_chunk = True
+
+            if apply_augment_for_this_chunk:
+                try:
+                    # Augmentations inside Compose have their own probabilities
+                    y_augmented = augment_chain_positive(samples=y_segment_np.copy(), sample_rate=sr)
+                    # Ensure length consistency
+                    if len(y_augmented) == CHUNK_SAMPLES: y_segment_np = y_augmented
+                    elif len(y_augmented) < CHUNK_SAMPLES: y_segment_np = np.pad(y_augmented, (0, CHUNK_SAMPLES - len(y_augmented)), mode='constant')
+                    else: y_segment_np = y_augmented[:CHUNK_SAMPLES]
+                except Exception as aug_e:
+                    pass # Continue with un-augmented chunk if augmentation fails
+
+            # 2. Apply Real Noise Mixing (for ALL classes, if noise_bank provided, probabilistically)
+            if noise_bank and random.random() < cfg.NOISE_MIX_PROBABILITY:
+                try:
+                    y_noise_chunk = random.choice(noise_bank).copy()
+                    mix_level = random.uniform(cfg.NOISE_MIX_MIN_LEVEL, cfg.NOISE_MIX_MAX_LEVEL) # Uses adjusted MAX_LEVEL
+                    signal_power = np.mean(y_segment_np**2)
+                    noise_power = np.mean(y_noise_chunk**2)
+                    if noise_power > 1e-6:
+                        scaled_noise = y_noise_chunk * np.sqrt(signal_power / noise_power) * mix_level
+                        y_segment_np = y_segment_np + scaled_noise
+                    else:
+                        y_segment_np = y_segment_np + (y_noise_chunk * mix_level)
+                except Exception as mix_e:
+                    pass
+
+            # ======================= [ THE FIX ] =======================
+            # 3. Store the final chunk (REMOVED manual normalization/clipping)
+            # We save the "raw-like" augmented chunk.
+            # The model's internal PreprocessingHead will handle normalization.
+            audio_chunk_list.append(y_segment_np)
+            # =========================================================
+
+            # --- END Processing ---
+
+        return audio_chunk_list
+
+    except Exception as e:
+        return []
+
+# ======================================================================
+# --- Function to get file durations (No changes needed here) ---
+# ======================================================================
+def get_files_with_duration(directory):
+    """ Gets all audio files, returns list of tuples (filepath, duration). """
+    file_durations = []
+    print(f"[INFO] Scanning directory for durations: {directory}")
+    valid_extensions = ('.wav', '.mp3', '.flac', '.ogg', '.m4a')
+    if not osp.isdir(directory):
+        print(f"[ERROR] Directory not found: {directory}")
+        return []
+    for filename in tqdm(os.listdir(directory), desc="Scanning Durations"):
+        if filename.lower().endswith(valid_extensions):
+            file_path = osp.join(directory, filename)
+            try:
+                with sf.SoundFile(file_path) as f: duration = len(f) / f.samplerate
+                if duration > 0.1: file_durations.append((file_path, duration))
+            except Exception as e:
+                print(f"[WARNING] Could not get duration for {filename}: {e}")
+    print(f"[INFO] Found {len(file_durations)} valid audio files.")
+    return file_durations # No sorting needed now
+
+# ======================================================================
+# --- Dataset Builder (Processes ALL files, uses gentler settings) ---
+# ======================================================================
+def build_full_raw_audio_dataset(cfg=cfg):
+    """
+    Builds the dataset processing ALL files with gentler augment/mix settings.
+    """
+    if osp.exists(cfg.split_path):
+        print(f"[INFO] Target raw audio dataset already exists at: {cfg.split_path}. Skipping.")
+        return
+
+    # --- 1. Get all file lists ---
+    pos_files_with_duration = get_files_with_duration(cfg.chainsaw_dir)
+    neg_files_with_duration = get_files_with_duration(cfg.non_chainsaw_dir)
+    noise_files_with_duration = get_files_with_duration(cfg.noise_dir)
+
+    if not pos_files_with_duration or not neg_files_with_duration:
+        raise ValueError("[ERROR] No audio files found in 'chainsaw_3s' or 'non_chainsaw_3s'.")
+
+    # --- 2. Create the Noise Bank (Same logic as before) ---
+    noise_bank = []
+    if noise_files_with_duration:
+        print("\n[STEP] Building noise bank...")
+        for file_path, duration in tqdm(noise_files_with_duration, desc="Building Noise Bank"):
+            try:
+                y_full, sr = librosa.load(file_path, sr=cfg.SR)
+                if len(y_full) < CHUNK_SAMPLES: y_full = np.pad(y_full, (0, CHUNK_SAMPLES - len(y_full)), mode='constant')
+                for start_idx in range(0, len(y_full) - CHUNK_SAMPLES + 1, HOP_SAMPLES):
+                    noise_bank.append(y_full[start_idx : start_idx + CHUNK_SAMPLES].copy().astype(np.float32))
+            except Exception as e: print(f"[WARN] Failed to load noise file {osp.basename(file_path)}: {e}")
+        if noise_bank: print(f"[INFO] Noise bank created with {len(noise_bank)} raw ambient chunks.")
+        else: print("[ERROR] Noise bank is empty! Proceeding without noise mixing.")
+    else:
+        print("[ERROR] No noise files found. Proceeding without noise mixing.")
+        noise_bank = None # Ensure it's None
+
+    # --- 3. Process ALL files for each class ---
+    def process_all_files_for_class(file_duration_list, label, noise_bank):
+        class_audio_chunks = []
+        print(f"\n[STEP] Generating raw audio chunks for class {label} (Processing all files)...")
+
+        for file_path, duration in tqdm(file_duration_list, desc=f"Class {label} Files"):
+            # Pass duration to extraction function for selective augmentation logic
+            audio_chunks = extract_raw_audio_chunks_from_file(
+                file_path,
+                duration, # Pass duration here
+                cfg=cfg,
+                is_chainsaw=(label==1),
+                noise_bank=noise_bank
+            )
+            class_audio_chunks.extend(chunk.astype(np.float32) for chunk in audio_chunks)
+
+        print(f"[INFO] Class {label}: Generated {len(class_audio_chunks)} audio chunks from {len(file_duration_list)} files.")
+        return class_audio_chunks
+
+    # Process classes, passing the noise bank
+    # Process negatives (Class 0), NO standard augs, noise mixing applied
+    X_neg_raw = process_all_files_for_class(neg_files_with_duration, 0, noise_bank=noise_bank)
+    y_neg = [0] * len(X_neg_raw)
+
+    # Process positives (Class 1), SELECTIVE standard augs, noise mixing applied
+    X_pos_raw = process_all_files_for_class(pos_files_with_duration, 1, noise_bank=noise_bank)
+    y_pos = [1] * len(X_pos_raw)
+
+    # Combine
+    print("\n[STEP] Combining generated audio chunks...")
+    X_all_raw = X_pos_raw + X_neg_raw
+    y_all = y_pos + y_neg
+
+    if not X_all_raw:
+        raise ValueError("[ERROR] No audio chunks were generated at all. Check input files and processing logic.")
+
+    print("[STEP] Converting lists to NumPy arrays...")
+    # Add verification during conversion/stacking
+    try:
+        # Check lengths before stacking
+        first_len = len(X_all_raw[0])
+        if not all(len(chunk) == first_len for chunk in X_all_raw):
+            print("[WARNING] Chunks have inconsistent lengths BEFORE stacking. Attempting to fix...")
+            fixed_chunks = []
+            for chunk in tqdm(X_all_raw, desc="Fixing lengths"):
+                if len(chunk) < CHUNK_SAMPLES: fixed_chunks.append(np.pad(chunk, (0, CHUNK_SAMPLES - len(chunk)), mode='constant').astype(np.float32))
+                elif len(chunk) > CHUNK_SAMPLES: fixed_chunks.append(chunk[:CHUNK_SAMPLES].astype(np.float32))
+                else: fixed_chunks.append(chunk.astype(np.float32))
+            X_all_raw_np = np.array(fixed_chunks, dtype=np.float32)
+            del fixed_chunks # Free memory
+        else:
+            X_all_raw_np = np.array(X_all_raw, dtype=np.float32) # Stack directly if consistent
+
+        y_all_np = np.array(y_all)
+    except Exception as e:
+        print(f"[FATAL] Error converting/stacking chunks: {e}")
+        print("       This often happens if some chunks have unexpected dimensions.")
+        return
+
+    # --- Verification Step (Crucial) ---
+    print(f"[VERIFY] Shape of final raw audio array: {X_all_raw_np.shape}")
+    if X_all_raw_np.ndim != 2 or X_all_raw_np.shape[1] != CHUNK_SAMPLES:
+        print("[FATAL] Final audio chunks have incorrect shape! Expected (~N, 16000). Aborting.")
+        return
+
+    # Cleanup intermediate lists
+    del X_all_raw, y_all, X_pos_raw, y_pos, X_neg_raw, y_neg, noise_bank
+    gc.collect()
+
+    print(f"[INFO] Total raw audio chunks generated: {X_all_raw_np.shape[0]}. Class distribution: {Counter(y_all_np)}")
+
+    # --- 4. Split into Train/Val/Test (Same ratios) ---
+    print("[STEP] Splitting dataset (70/15/15)...")
+    X_train_val_raw, X_test_raw, y_train_val, y_test = train_test_split(
+        X_all_raw_np, y_all_np, test_size=0.15, random_state=42, stratify=y_all_np
+    )
+    # Correct calculation for val split size relative to the train_val set
+    val_split_ratio = 0.15 / (1.0 - 0.15) # 0.15 / 0.85
+    X_train_raw, X_val_raw, y_train, y_val = train_test_split(
+        X_train_val_raw, y_train_val, test_size=val_split_ratio, random_state=42, stratify=y_train_val
+    )
+
+    # --- 5. Save Final Splits ---
+    print("\n[FINAL SIZES (RAW AUDIO)]")
+    print("Train:", X_train_raw.shape, y_train.shape, Counter(y_train))
+    print("Val:  ", X_val_raw.shape, y_val.shape, Counter(y_val))
+    print("Test: ", X_test_raw.shape, y_test.shape, Counter(y_test))
+
+    np.savez_compressed(
+        cfg.split_path,
+        X_train_raw=X_train_raw, y_train=y_train,
+        X_val_raw=X_val_raw, y_val=y_val,
+        X_test_raw=X_test_raw, y_test=y_test
+    )
+    print(f"\n[INFO] Final raw audio dataset splits saved to: {cfg.split_path}")
+    print("✅ Done preprocessing raw audio chunks (full dataset, gentler settings).")
+
+# =========================
+# Run Preprocessing
+# =========================
+build_full_raw_audio_dataset(cfg)

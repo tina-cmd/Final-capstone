@@ -1,0 +1,1127 @@
+CHAPTER 3. METHODOLOGY
+
+
+3.1 Introduction
+
+This chapter presents the methodology for developing a WiFi-dependent prototype chainsaw detection system integrating edge AI inference with real-time web dashboard visualization. The methodology addresses the four specific objectives through systematic prototype development within controlled testing environments. This chapter details the conceptual framework, system architecture design, hardware and software requirements, development timeline, implementation methods for each objective, and testing procedures.
+
+The prototype demonstrates edge AI deployment on Raspberry Pi 4 hardware, backend infrastructure using FastAPI and PostgreSQL, and React TypeScript dashboard with Server-Sent Events for real-time updates. Implementation scope reflects capstone constraints: single-device prototype, WiFi connectivity requirement, powerbank power supply, and controlled indoor/semi-outdoor testing environment. Field deployment capabilities including long-range communication, solar power, weatherproofing, and multi-device coordination are outside current scope.
+
+
+3.2 Conceptual Framework
+
+3.2.1 System Concept
+
+The system implements multi-tier architecture organizing components into five functional layers: Input Layer (audio capture), Processing Layer (edge AI inference), Communication Layer (data transmission), Data Layer (persistent storage), and Presentation Layer (web dashboard visualization).
+
+**Input Layer:** INMP441 I2S MEMS microphone connected to Raspberry Pi 4 GPIO pins captures 16 kHz mono audio via I2S digital interface, eliminating analog-to-digital conversion overhead.
+
+**Processing Layer:** Raspberry Pi 4 Model B (quad-core ARM Cortex-A72, 4GB RAM) executes audio preprocessing (STFT, Mel filterbank, log compression) and TensorFlow Lite inference using float16 quantized MobileNetV3-Small model. Edge inference generates detection events when confidence exceeds threshold.
+
+**Communication Layer:** WiFi 802.11ac transmits detection metadata (timestamp, confidence, device ID, location) from Raspberry Pi to backend server via HTTP POST requests. WiFi dependency restricts deployment to network-accessible locations.
+
+**Data Layer:** Local PostgreSQL database stores detection records, device registrations, and user accounts. Normalized relational schema ensures data integrity through foreign key constraints and ACID guarantees.
+
+**Presentation Layer:** React TypeScript Vite web dashboard connects to backend via Server-Sent Events (SSE) for real-time detection notifications. Dashboard displays detection tables, device status, and map visualization.
+
+[FIGURE 3.1: System Conceptual Framework - Five-layer architecture diagram showing data flow from audio input through processing, communication, storage, to visualization]
+
+3.2.2 Architecture Justification
+
+Edge inference minimizes latency by performing classification locally without cloud round-trip delays. FastAPI asynchronous request handling enables concurrent client connections suitable for multi-device scalability. SSE unidirectional communication matches application requirements where data flows predominantly server-to-client. PostgreSQL ACID compliance ensures detection record integrity. React with TypeScript provides type safety reducing runtime errors during development.
+
+
+3.3 Context Diagram
+
+The context diagram defines system boundary and external entities.
+
+**System Boundary:** Encompasses Raspberry Pi edge device, FastAPI backend server, PostgreSQL database, React dashboard application.
+
+**External Entities:**
+- **User:** Accesses dashboard via web browser for authentication, detection monitoring, device management
+- **Edge Device:** Raspberry Pi operating autonomously after initial configuration
+- **Power Source:** Powerbank or wall adapter providing 5V USB-C power
+- **WiFi Network:** Required for device-backend and client-dashboard communication
+
+**Data Flows:**
+
+*Inputs to System:*
+- User authentication credentials (email, password) from browser to backend
+- Audio signals from environment to microphone
+- Electrical power from external source to Raspberry Pi
+
+*Outputs from System:*
+- Detection alerts displayed on dashboard
+- Device status information (heartbeat, battery level)
+- Classification results transmitted from edge device to backend
+
+*Bidirectional Flows:*
+- User interactions (login, detection triage, device registration) between browser and backend
+- Device heartbeat and detection submission between edge device and backend
+
+[FIGURE 3.2: Context Diagram - System boundary box with external entities (User, Edge Device, Power, Network) and labeled data flow arrows]
+
+
+3.4 Entity Relationship Diagram (ERD)
+
+Database schema implements normalized relational design with four primary tables.
+
+**Roles Table:**
+- Primary Key: id (SERIAL)
+- Attributes: name (VARCHAR UNIQUE), description (TEXT), created_at (TIMESTAMPTZ)
+- Pre-populated values: 'admin', 'personnel'
+- Purpose: Role-based access control lookup table
+
+**Users Table:**
+- Primary Key: id (SERIAL)
+- Foreign Key: role_id REFERENCES roles(id)
+- Attributes: email (VARCHAR UNIQUE), password_hash (TEXT), name (VARCHAR), is_active (BOOLEAN), created_at (TIMESTAMPTZ), updated_at (TIMESTAMPTZ)
+- Indexes: email, role_id, is_active
+- Purpose: User authentication and authorization
+
+**Devices Table:**
+- Primary Key: device_id (VARCHAR)
+- Foreign Key: registered_by REFERENCES users(id)
+- Attributes: device_token_hash (TEXT), latitude (DECIMAL), longitude (DECIMAL), battery_level (INTEGER 0-100), status (VARCHAR 'active'|'inactive'|'online'|'offline'), last_heartbeat (TIMESTAMPTZ), registered_at (TIMESTAMPTZ)
+- Indexes: status, last_heartbeat DESC, registered_by
+- Purpose: Edge device registration and status tracking
+
+**Detections Table:**
+- Primary Key: id (SERIAL)
+- Foreign Keys: device_id REFERENCES devices(device_id) ON DELETE CASCADE, action_taken_by REFERENCES users(id)
+- Attributes: detection_latitude (DECIMAL), detection_longitude (DECIMAL), ml_confidence (DECIMAL 0-1), action_status (VARCHAR 'pending'|'not_addressed'|'addressed'), action_notes (TEXT), action_taken_at (TIMESTAMPTZ), detected_at (TIMESTAMPTZ)
+- Indexes: device_id, action_status, detected_at DESC, action_taken_by
+- Purpose: Detection event records with triage workflow support
+
+**Relationships:**
+- roles (1) → (N) users: One role assigned to many users
+- users (1) → (N) devices: One admin registers many devices
+- devices (1) → (N) detections: One device generates many detections (CASCADE delete)
+- users (1) → (N) detections: One user triages many detections
+
+**Constraints:**
+- battery_level: CHECK (0-100)
+- ml_confidence: CHECK (0.0-1.0)
+- status: CHECK IN ('active', 'inactive', 'online', 'offline')
+- action_status: CHECK IN ('pending', 'not_addressed', 'addressed')
+
+**Security-Defined RPC Functions:**
+All database operations encapsulated in PostgreSQL functions with SECURITY DEFINER privilege, preventing direct SQL injection and enforcing business logic constraints at database layer.
+
+[FIGURE 3.3: Entity Relationship Diagram - Four tables (roles, users, devices, detections) with relationship cardinalities, primary/foreign keys, and key attributes]
+
+
+3.5 System Architecture Design
+
+3.5.1 Overall Architecture Diagram
+
+Five-layer architecture spans hardware through presentation components.
+
+**Layer 1 - Hardware:**
+- Raspberry Pi 4 Model B (ARM Cortex-A72 quad-core 1.5 GHz, 4GB LPDDR4 RAM, WiFi 802.11ac, 40-pin GPIO)
+- INMP441 I2S MEMS microphone (61 dB SNR, omnidirectional, 60 Hz-15 kHz frequency response)
+- Power: USB-C 5V 3A from powerbank (10,000 mAh, ~6-8 hour runtime) or wall adapter
+
+**Layer 2 - Edge AI:**
+- OS: Raspberry Pi OS 64-bit (Debian 11 Bullseye)
+- Runtime: Python 3.9.2
+- Audio: sounddevice library + ALSA I2S driver (16 kHz mono, 1-second chunks, 0.5-second hop)
+- Preprocessing: NumPy STFT → Mel filterbank (128 bins) → log compression → resize to 224×224×3
+- Inference: TensorFlow Lite 2.14.0 with XNNPACK delegate, float16 quantized MobileNetV3-Small (2.04 MB)
+- Detection logic: Confidence threshold 0.75, temporal filtering (4 consecutive detections in 3-second window)
+- Transmission: HTTP POST to backend API with retry logic
+
+**Layer 3 - Backend:**
+- Framework: FastAPI (async Python web framework)
+- Database driver: psycopg2 connection pool (1-10 connections)
+- Authentication: JWT tokens (HS256) with bcrypt password hashing
+- API: RESTful endpoints for auth, devices, detections
+- SSE: Server-Sent Events via PostgreSQL LISTEN/NOTIFY
+- CORS: Configured for localhost:5173 frontend access
+
+**Layer 4 - Database:**
+- RDBMS: PostgreSQL (local instance, localhost:5432)
+- Management: pgAdmin 4
+- Schema: 4 tables (roles, users, devices, detections)
+- RPC: 21 security-defined functions
+- Extensions: pgcrypto for bcrypt hashing
+
+**Layer 5 - Frontend:**
+- Framework: React 18 with TypeScript
+- Build tool: Vite
+- Styling: Tailwind CSS
+- Routing: react-router-dom
+- Data fetching: axios, SWR (stale-while-revalidate)
+- Map: react-leaflet with OpenStreetMap tiles
+- Real-time: EventSource API for SSE connection
+- Components: Authentication, DetectionTable, DeviceMap, StatisticsPanel
+
+[FIGURE 3.4: System Architecture Diagram - Five horizontal layers with component details and vertical data flow arrows showing audio→inference→transmission→storage→visualization pipeline]
+
+3.5.2 Software Architecture
+
+**Edge Device Software Stack:**
+
+*Operating System:*
+- Raspberry Pi OS 64-bit, Debian 11 Bullseye
+- Kernel: Linux 5.15
+- ALSA configuration for I2S microphone PCM device
+
+*Python Environment:*
+- Python 3.9.2
+- Virtual environment isolation (venv)
+
+*Key Libraries:*
+- sounddevice 0.4.6: Audio capture via PortAudio/ALSA
+- numpy 1.24.3: Array operations for preprocessing
+- scipy 1.10.1: Signal processing (STFT)
+- tensorflow-lite-runtime 2.14.0: Model inference with XNNPACK
+- requests 2.31.0: HTTP client for backend communication
+- python-dotenv 1.0.0: Environment configuration
+
+*Audio Processing Pipeline:*
+1. Capture: 16 kHz mono, float32, 1-second blocks via sounddevice callback
+2. STFT: 2048-point FFT, 512-sample hop, Hann window
+3. Mel filterbank: 128 bins, 0-8000 Hz range
+4. Log compression: log10(magnitude + 1e-6)
+5. Normalize: Scale to [0, 1]
+6. Resize: Interpolate to 224×224×3 RGB tensor
+7. Inference: TFLite interpreter.invoke()
+8. Threshold: confidence ≥ 0.75
+9. Temporal filter: 4/6 positive chunks in 3-second window
+10. Transmit: POST /api/v1/detections/edge with JSON payload
+
+**Backend Software Stack:**
+
+*Framework and Dependencies:*
+- FastAPI: Web framework with async support
+- uvicorn: ASGI server
+- psycopg2-binary: PostgreSQL driver with connection pooling
+- python-jose[cryptography]: JWT token handling
+- passlib[bcrypt]: Password hashing
+- python-dotenv: Configuration management
+- pydantic: Request/response validation
+
+*API Endpoints:*
+- POST /api/v1/auth/initialize: System setup (first admin)
+- POST /api/v1/auth/login: User authentication
+- GET /api/v1/auth/me: Current user profile
+- POST /api/v1/devices: Device registration (admin only)
+- GET /api/v1/devices: List all devices
+- POST /api/v1/devices/{id}/heartbeat: Device status update
+- POST /api/v1/detections/edge: Detection submission (device auth)
+- GET /api/v1/detections: Query detections with filters
+- PATCH /api/v1/detections/{id}: Update detection status
+- GET /api/v1/realtime/detections: SSE event stream
+
+*Authentication Flow:*
+1. User submits email/password
+2. Backend queries user via RPC function
+3. Verify bcrypt password hash
+4. Generate JWT token with user ID, email, role_id claims
+5. Return token to client
+6. Client includes token in Authorization: Bearer header
+7. Middleware validates token on protected endpoints
+
+*SSE Implementation:*
+1. PostgreSQL trigger on detections INSERT executes NOTIFY
+2. Backend LISTEN connection receives notifications
+3. Format detection record as SSE message
+4. Broadcast to all connected EventSource clients
+5. Heartbeat every 30 seconds maintains connection
+
+**Frontend Software Stack:**
+
+*Core Technologies:*
+- React 18.2.0
+- TypeScript 5.0.2
+- Vite 4.3.2 (build tool with HMR)
+- react-router-dom 6.11.0
+- Tailwind CSS 3.3.2
+
+*Data Management:*
+- axios: HTTP client with interceptors
+- SWR: Client-side caching and revalidation
+- EventSource API: SSE connection (native browser)
+
+*UI Components:*
+- react-leaflet: Map visualization
+- recharts: Statistical charts
+- Custom components: DetectionTable, DeviceMap, ChangePasswordModal
+
+*Component Architecture:*
+- AuthContext: Global authentication state, login/logout functions
+- DataContext: SSE connection management, detection event broadcasting
+- Protected routes: Redirect unauthenticated users to login
+- Responsive layouts: Tailwind breakpoints (mobile/tablet/desktop)
+
+
+3.6 Software and Hardware Requirements
+
+3.6.1 Hardware Requirements
+
+| Component | Specification | Purpose |
+|-----------|---------------|---------|
+| Single-board computer | Raspberry Pi 4 Model B, 4GB RAM | Edge AI inference platform |
+| Microphone | INMP441 I2S MEMS | Digital audio acquisition |
+| Storage | MicroSD card, 64GB, Class 10 | OS and application storage |
+| Power supply | USB-C 5V 3A wall adapter | Primary power (development) |
+| Power supply (portable) | Powerbank 10,000 mAh | Testing power (6-8 hour) |
+| Cooling | Aluminum heatsink | Passive thermal management |
+| Network | WiFi 802.11ac router | Device-backend communication |
+| Development laptop | Windows/Linux, 8GB+ RAM | Backend server, dashboard client |
+| Cables | USB-C cable, jumper wires | Connections |
+
+3.6.2 Software Requirements
+
+**Development Environment:**
+| Software | Version | Purpose |
+|----------|---------|---------|
+| Google Colab | Cloud platform | Model training (GPU access) |
+| Jupyter Notebook | Included in Colab | Training experimentation |
+| Raspberry Pi Imager | Latest | OS installation |
+| Visual Studio Code | Latest | Code editor |
+| Git | 2.40+ | Version control |
+| Postman | Latest | API testing |
+| pgAdmin 4 | 7.0+ | Database management |
+
+**Edge Device (Raspberry Pi):**
+| Software | Version | Installation |
+|----------|---------|--------------|
+| Raspberry Pi OS | 64-bit Debian 11 | Official image |
+| Python | 3.9.2 | Pre-installed |
+| pip | 23.0+ | Python package manager |
+| sounddevice | 0.4.6 | `pip install sounddevice` |
+| numpy | 1.24.3 | `pip install numpy` |
+| scipy | 1.10.1 | `pip install scipy` |
+| tensorflow-lite-runtime | 2.14.0 | `pip install tflite-runtime` |
+| requests | 2.31.0 | `pip install requests` |
+| python-dotenv | 1.0.0 | `pip install python-dotenv` |
+
+**Model Training (Google Colab):**
+| Software | Version | Environment |
+|----------|---------|-------------|
+| TensorFlow | 2.14.0 | Colab pre-installed |
+| Keras | 2.14.0 | Included in TensorFlow |
+| NumPy | 1.24.3 | Colab pre-installed |
+| librosa | 0.10.0 | `pip install librosa` |
+| scikit-learn | 1.3.0 | Colab pre-installed |
+| matplotlib | 3.7.1 | Colab pre-installed |
+
+**Backend Server (Development Laptop):**
+| Software | Version | Installation |
+|----------|---------|--------------|
+| Python | 3.9+ | python.org |
+| PostgreSQL | 14.0+ | postgresql.org |
+| pgAdmin | 7.0+ | pgadmin.org |
+| FastAPI | 0.100.0 | `pip install fastapi` |
+| uvicorn | 0.23.0 | `pip install uvicorn` |
+| psycopg2-binary | 2.9.6 | `pip install psycopg2-binary` |
+| python-jose[cryptography] | 3.3.0 | `pip install python-jose[cryptography]` |
+| passlib[bcrypt] | 1.7.4 | `pip install passlib[bcrypt]` |
+| pydantic | 2.0.0 | `pip install pydantic` |
+| python-dotenv | 1.0.0 | `pip install python-dotenv` |
+
+**Frontend Dashboard (Development Laptop):**
+| Software | Version | Installation |
+|----------|---------|--------------|
+| Node.js | 18.16+ | nodejs.org |
+| npm | 9.5+ | Included with Node.js |
+| Vite | 4.3.2 | `npm create vite@latest` |
+| React | 18.2.0 | Vite template |
+| TypeScript | 5.0.2 | Vite template |
+| Tailwind CSS | 3.3.2 | `npm install -D tailwindcss` |
+| react-router-dom | 6.11.0 | `npm install react-router-dom` |
+| axios | 1.4.0 | `npm install axios` |
+| swr | 2.1.5 | `npm install swr` |
+| react-leaflet | 4.2.1 | `npm install react-leaflet leaflet` |
+| recharts | 2.6.2 | `npm install recharts` |
+
+3.6.3 Network Requirements
+
+| Requirement | Specification |
+|-------------|---------------|
+| WiFi standard | 802.11ac (5 GHz preferred) |
+| Bandwidth | Minimum 1 Mbps upload (edge device to backend) |
+| Latency | <100ms local network latency |
+| Range | Raspberry Pi within WiFi router range (~30-50m indoor) |
+| DHCP | Automatic IP assignment or static IP configuration |
+| Firewall | Allow HTTP/HTTPS traffic on backend port (8000) |
+| DNS | Internet access for package downloads during setup |
+
+
+3.7 Development Methodology and Timeline
+
+3.7.1 Development Approach
+
+**Iterative Prototype Development:** Six overlapping phases over 14 weeks (August 5 - November 6, 2025). Vertical slice implementation delivers end-to-end functionality each iteration rather than completing layers sequentially. Early integration testing reveals interface incompatibilities before extensive implementation.
+
+**Single-Person Development:** All implementation performed by researcher. Technology selection prioritized mature libraries with comprehensive documentation over cutting-edge alternatives requiring learning curves.
+
+**Phase-Based Organization:** Logical dependencies sequenced phases. Model training preceded edge deployment (trained artifacts required). Backend and frontend developed concurrently using API specification as contract.
+
+3.7.2 Development Phases
+
+**Phase 1: Literature Review and Technology Selection (Weeks 1-4, August 2025)**
+- Systematic review of acoustic monitoring, edge AI, IoT system architecture literature (2021-2025 publications)
+- Technology stack evaluation: MobileNetV3-Small (architecture), float16 (quantization), FastAPI (backend), React+TypeScript+Vite (frontend), SSE (real-time protocol)
+- Hardware procurement: Raspberry Pi 4B 4GB, INMP441 microphone, 64GB MicroSD, 10,000 mAh powerbank, cables
+- Deliverable: Technical specification document, hardware inventory
+
+**Phase 2: Model Fine-tuning and Optimization (Weeks 3-6, August-September 2025)**
+- Google Colab environment setup (free GPU access)
+- Dataset preparation: 34,000 samples total (23,916 training, 5,125 validation, 5,126 test) from public chainsaw recordings and environmental sounds
+- Preprocessing pipeline: 1-second chunks, 0.5-second hop, Mel spectrogram generation
+- Transfer learning: MobileNetV3-Small from ImageNet weights
+- Stage 1 training: 21 epochs, frozen base, classification head only
+- Stage 2 fine-tuning: 79 epochs, top 100 layers unfrozen
+- Post-training quantization: float32→float16 (TFLiteConverter)
+- Alternative quantization: hybrid (INT8 weights, float16 activations) for comparison
+- Test set validation: 5,126 samples
+- Deliverable: Float16 TFLite model (2.04 MB), test metrics
+
+**Phase 3: Edge Device Implementation (Weeks 5-8, September 2025)**
+- Raspberry Pi OS installation and configuration
+- I2S microphone ALSA driver setup
+- Python virtual environment and dependency installation
+- Audio capture script: sounddevice integration, 16 kHz streaming
+- Preprocessing pipeline implementation: STFT, Mel filterbank, normalization
+- TensorFlow Lite inference integration with XNNPACK delegate
+- Detection logic: threshold 0.75, temporal filtering (4/6 window)
+- HTTP client: backend communication with retry logic
+- Integration testing: playback validation, threshold tuning
+- Deliverable: Functional edge device detection script
+
+**Phase 4: Backend API Development (Weeks 5-8, September 2025, parallel with Phase 3)**
+- PostgreSQL installation and database creation
+- Schema design: 4 normalized tables, indexes, constraints
+- RPC function implementation: 21 security-defined functions
+- FastAPI project initialization
+- Authentication: JWT generation, bcrypt hashing
+- Endpoint implementation: auth, devices, detections routes
+- Input validation: Pydantic schemas
+- SSE implementation: PostgreSQL LISTEN/NOTIFY integration
+- Postman testing: endpoint validation, error handling verification
+- Deliverable: Functional backend API with OpenAPI documentation
+
+**Phase 5: Frontend Dashboard Development (Weeks 7-10, September-October 2025)**
+- Vite + React + TypeScript project initialization
+- Tailwind CSS configuration
+- Component architecture: AuthContext, DataContext, feature components
+- Authentication flow: login form, protected routes, token management
+- Detection table: SWR data fetching, filtering controls
+- SSE integration: EventSource connection, real-time updates
+- Map visualization: react-leaflet with OpenStreetMap
+- Statistics panel: recharts for visualization
+- Responsive design: mobile/tablet/desktop layouts
+- Deliverable: Functional web dashboard
+
+**Phase 6: Integration Testing and Documentation (Weeks 9-12, October-November 2025)**
+- End-to-end testing: edge device → backend → dashboard workflow validation
+- Performance testing: latency measurements (inference, end-to-end)
+- Reliability testing: 48-hour continuous operation monitoring
+- Security testing: authentication bypass attempts, SQL injection tests
+- Documentation: user manual, technical documentation, API reference
+- Deliverable: Validated system, comprehensive documentation
+
+3.7.3 Gantt Chart
+
+```
+Development Activity Timeline (August 5, 2025 - November 6, 2025)
+
+Activity                          | Wk1-2 | Wk3-4 | Wk5-6 | Wk7-8 | Wk9-10 | Wk11-12 | Wk13-14
+----------------------------------|-------|-------|-------|-------|--------|---------|--------
+Literature Review                 | ████  | ████  |       |       |        |         |
+Technology Selection              | ████  | ████  |       |       |        |         |
+Hardware Procurement              | ████  |       |       |       |        |         |
+Dataset Preparation               |       | ████  | ████  |       |        |         |
+Model Training Stage 1            |       |       | ████  |       |        |         |
+Model Training Stage 2            |       |       | ████  | ████  |        |         |
+Model Quantization                |       |       |       | ████  |        |         |
+Model Validation                  |       |       |       | ████  |        |         |
+Raspberry Pi Setup                |       |       | ████  |       |        |         |
+Edge Script Development           |       |       |       | ████  | ████   |         |
+Database Schema Design            |       |       | ████  |       |        |         |
+Backend API Development           |       |       | ████  | ████  |        |         |
+SSE Implementation                |       |       |       | ████  | ████   |         |
+Frontend Project Setup            |       |       |       | ████  |        |         |
+Dashboard UI Development          |       |       |       | ████  | ████   | ████    |
+Real-time Integration (SSE)       |       |       |       |       | ████   | ████    |
+End-to-End Testing                |       |       |       |       | ████   | ████    |
+Performance & Security Testing    |       |       |       |       |        | ████    | ████
+Documentation                     | ████  | ████  | ████  | ████  | ████   | ████    | ████
+
+Milestones:
+- Week 2 (Aug 18): Technology stack finalized, hardware procured
+- Week 4 (Sep 1): Dataset prepared, Colab environment operational
+- Week 6 (Sep 15): Model training completed, quantization validated
+- Week 8 (Sep 29): Backend API functional, edge device operational
+- Week 10 (Oct 13): Dashboard MVP functional, SSE integration complete
+- Week 12 (Oct 27): System integration validated, testing initiated
+- Week 14 (Nov 6): Final documentation complete, system ready for demonstration
+```
+
+3.7.4 Critical Path and Dependencies
+
+**Critical Path:** Literature Review → Dataset Preparation → Model Training (Stage 1 & 2) → Quantization → Edge Deployment (Weeks 1-8, 8 weeks total). Edge device implementation requires trained model artifacts before functional testing.
+
+**Parallel Workstreams:** Backend development (Weeks 5-8) and Frontend development (Weeks 7-10) proceeded concurrently using API specification as interface contract, enabling simultaneous progress without model completion.
+
+**Integration Dependencies:** Real-time SSE integration (Week 9-10) required both backend NOTIFY implementation and frontend EventSource connection. End-to-end testing (Week 9-12) required all components functional.
+
+
+3.8 Implementation Methods by Objective
+
+3.8.1 Objective 1: Model Fine-tuning and Edge Deployment
+
+**Dataset Preparation Method:**
+
+Audio dataset aggregated from public repositories (FreeSound, AudioSet) and recorded samples. Binary classification: chainsaw (positive class) vs. environmental sounds (negative class including forest ambience, birds, wind, mechanical tools).
+
+Preprocessing steps:
+1. Resample all audio to 16 kHz mono
+2. Extract 1-second chunks with 0.5-second overlap (sliding window)
+3. Generate Mel spectrograms: 128 bins, 0-8000 Hz, 2048-point FFT, 512 hop
+4. Apply log compression: log10(magnitude + 1e-6)
+5. Normalize to [0, 1] range
+6. Resize to 224×224×3 (RGB format for CNN input)
+
+Dataset split (stratified random sampling):
+- Training: 23,916 samples (14,946 non-chainsaw, 8,970 chainsaw)
+- Validation: 5,125 samples (3,203 non-chainsaw, 1,922 chainsaw)
+- Test: 5,126 samples (3,204 non-chainsaw, 1,922 chainsaw)
+
+**Training Approach:**
+
+*Transfer Learning Strategy:*
+Load MobileNetV3-Small pre-trained on ImageNet (1.4M images, 1000 classes). Replace final classification layer with custom binary output head. Add preprocessing layers implementing Mel spectrogram pipeline for end-to-end audio-to-prediction model.
+
+*Stage 1 - Classification Head Training (21 epochs):*
+- Freeze all MobileNetV3-Small base layers
+- Train only custom classification head layers
+- Optimizer: Adam, learning rate 1e-3
+- Batch size: 64
+- Loss: Binary cross-entropy with class weights (addressing 14,946:8,970 imbalance)
+- Callbacks: ReduceLROnPlateau (patience 8, factor 0.5), EarlyStopping (patience 15), ModelCheckpoint (save best validation PR-AUC)
+- Metrics: Accuracy, Precision, Recall, PR-AUC, ROC-AUC
+
+*Stage 2 - Fine-tuning (79 additional epochs, total 100):*
+- Unfreeze top 100 layers of MobileNetV3-Small base
+- Keep lower layers frozen (preserve ImageNet low-level features)
+- Optimizer: Adam, reduced learning rate 1e-5 (prevent catastrophic forgetting)
+- Batch size: 64
+- Loss: Binary cross-entropy with class weights
+- Callbacks: ReduceLROnPlateau (patience 8, factor 0.5), EarlyStopping (patience 15), ModelCheckpoint (save best validation PR-AUC)
+- Metrics: Same as Stage 1
+
+**Quantization Method:**
+
+*Float16 Quantization (Deployed Model):*
+```python
+converter = tf.lite.TFLiteConverter.from_keras_model(model)
+converter.optimizations = [tf.lite.Optimize.DEFAULT]
+converter.target_spec.supported_types = [tf.float16]
+tflite_model = converter.convert()
+```
+- Achieves 82.5% size reduction: 11.62 MB → 2.04 MB
+- Maintains accuracy through 16-bit precision suitable for audio features
+- Compatible with ARM NEON acceleration via XNNPACK delegate
+
+*Hybrid Quantization (Experimental Comparison):*
+```python
+converter = tf.lite.TFLiteConverter.from_keras_model(model)
+converter.optimizations = [tf.lite.Optimize.DEFAULT]
+# Weights → INT8, Activations → float16
+tflite_model = converter.convert()
+```
+- Achieves 89.8% size reduction: 11.62 MB → 1.19 MB
+- Evaluated for accuracy trade-off analysis
+
+**Edge Deployment Procedure:**
+
+1. Transfer float16 TFLite model to Raspberry Pi (/home/pi/models/)
+2. Install TensorFlow Lite runtime: `pip install tflite-runtime==2.14.0`
+3. Configure I2S microphone in ALSA (/etc/asound.conf)
+4. Implement detection script (detection.py):
+   - Load TFLite interpreter with XNNPACK delegate
+   - Initialize sounddevice audio stream (16 kHz, mono)
+   - Callback function: capture → preprocess → infer → threshold → filter
+   - Temporal filtering: sliding window, require 4/6 positive in 3 seconds
+   - Detection transmission: HTTP POST with device authentication
+5. Create systemd service for auto-start on boot
+6. Configure environment variables (.env): backend URL, device ID, device token
+
+**Evaluation Method (detailed in Section 3.8.4):**
+
+Training evaluation: Monitor validation PR-AUC per epoch, save best checkpoint
+Test set evaluation: Single evaluation on held-out 5,126 samples after training completion
+Quantization evaluation: Compare float16 vs. float32 metrics on same test set
+Live deployment testing: Speaker playback at measured distances (methodology in 3.8.4)
+
+3.8.2 Objective 2: Backend Development
+
+**Database Schema Design Method:**
+
+*Normalization Process:*
+Apply Third Normal Form (3NF) to eliminate redundancy and update anomalies.
+
+Step 1: Identify entities (roles, users, devices, detections)
+Step 2: Define primary keys (SERIAL for auto-increment IDs, VARCHAR for device_id)
+Step 3: Establish foreign keys (role_id, registered_by, device_id, action_taken_by)
+Step 4: Define constraints (CHECK for value ranges, UNIQUE for email)
+Step 5: Create indexes on query columns (email, device_id, detected_at, status)
+
+*Security-Defined RPC Functions:*
+Encapsulate all data operations in PostgreSQL functions with SECURITY DEFINER privilege. Functions enforce business logic constraints (e.g., prevent admin deletion if last admin) and parameterized queries prevent SQL injection.
+
+Function categories:
+- System initialization: initialize_admin(), check_system_initialized()
+- User management: create_user(), get_user_by_email(), update_user(), delete_user()
+- Device management: register_device(), get_devices(), update_device_heartbeat(), delete_device()
+- Detection management: insert_detection(), get_detections(), update_detection_status(), delete_detection()
+- Authentication: validate_device_token()
+
+**API Endpoint Design:**
+
+*RESTful Principles:*
+- Resource-based URLs: /api/v1/{resource}
+- HTTP verbs: GET (retrieve), POST (create), PATCH (update), DELETE (remove)
+- Status codes: 200 OK, 201 Created, 400 Bad Request, 401 Unauthorized, 403 Forbidden, 404 Not Found, 500 Internal Server Error
+
+*Endpoint Specification:*
+
+Authentication endpoints (prefix: /api/v1/auth):
+- POST /initialize: First-time admin setup (no auth required)
+- POST /login: User authentication, returns JWT token
+- GET /me: Current user profile (auth required)
+
+Device endpoints (prefix: /api/v1/devices):
+- POST /: Register new device (admin only)
+- GET /: List all devices (auth required)
+- GET /{device_id}: Get device details (auth required)
+- POST /{device_id}/heartbeat: Update device status (device token required)
+- DELETE /{device_id}: Remove device (admin only)
+
+Detection endpoints (prefix: /api/v1/detections):
+- POST /edge: Submit detection from edge device (device token required)
+- GET /: Query detections with filters (start_date, end_date, device_ids, min_confidence, status)
+- GET /{id}: Get single detection details
+- PATCH /{id}: Update detection action status (personnel/admin only)
+
+Real-time endpoint (prefix: /api/v1/realtime):
+- GET /detections: Server-Sent Events stream for detection notifications
+
+**Authentication/Authorization Approach:**
+
+*JWT Token Generation:*
+1. User submits email + password via POST /api/v1/auth/login
+2. Backend queries database: get_user_by_email(email)
+3. Verify password: passlib.context.CryptContext.verify(password, password_hash)
+4. Generate JWT: jose.jwt.encode({"sub": user_id, "email": email, "role_id": role_id}, SECRET_KEY, algorithm="HS256")
+5. Return token to client with expiration time
+
+*Token Validation:*
+1. Client includes token in request header: Authorization: Bearer {token}
+2. Middleware extracts and decodes token: jose.jwt.decode(token, SECRET_KEY, algorithms=["HS256"])
+3. Verify expiration and signature
+4. Extract user claims (user_id, role_id)
+5. Proceed to endpoint handler or raise 401 Unauthorized
+
+*Role-Based Access Control:*
+- Admin role (role_id=1): Full access to all endpoints
+- Personnel role (role_id=2): Read detections, update detection status (no device/user management)
+- Device authentication: Separate token system using bcrypt-hashed device tokens in devices table
+
+**SSE Implementation Method:**
+
+*PostgreSQL LISTEN/NOTIFY Integration:*
+
+Database trigger (executes on detections INSERT):
+```sql
+CREATE OR REPLACE FUNCTION notify_detection_insert()
+RETURNS TRIGGER AS $$
+BEGIN
+  PERFORM pg_notify('detection_inserted', row_to_json(NEW)::text);
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER detection_insert_trigger
+AFTER INSERT ON detections
+FOR EACH ROW EXECUTE FUNCTION notify_detection_insert();
+```
+
+Backend listener (asyncio task):
+1. Establish dedicated PostgreSQL connection
+2. Execute LISTEN detection_inserted
+3. Poll for notifications in async loop
+4. On notification received: parse JSON payload
+5. Format as SSE message: `id: {counter}\ndata: {json}\n\n`
+6. Broadcast to all active EventSource connections (maintained in connection registry)
+7. Send heartbeat comments every 30 seconds: `: heartbeat\n\n`
+
+*Connection Lifecycle:*
+- Client establishes GET /api/v1/realtime/detections
+- Backend adds client queue to connection registry
+- Async generator yields messages from queue
+- On client disconnect: remove from registry, close resources
+
+3.8.3 Objective 3: Dashboard Development
+
+**React Architecture Approach:**
+
+*Component Hierarchy:*
+```
+App (Router)
+├── AuthContext Provider (global authentication state)
+├── DataContext Provider (SSE connection, detection events)
+├── Login Page
+└── Dashboard Layout (authenticated)
+    ├── Navigation Sidebar
+    ├── Top Bar (user profile, logout)
+    └── Main Content Area
+        ├── Detections Page
+        │   ├── DetectionTable (with filters)
+        │   └── DetectionModal (details/triage)
+        ├── Devices Page
+        │   ├── DeviceMap (react-leaflet)
+        │   └── DeviceList
+        ├── Analytics Page
+        │   └── StatisticsPanel (recharts)
+        └── Admin Page (admin only)
+            ├── UserManagement
+            └── DeviceRegistration
+```
+
+*State Management Strategy:*
+- Global state: React Context API for authentication, SSE events
+- Server state: SWR library for caching, automatic revalidation
+- Local state: React hooks (useState, useReducer) for component-specific UI state
+
+**Component Design Strategy:**
+
+*Separation of Concerns:*
+- Container components: Data fetching, business logic, context consumption
+- Presentational components: UI rendering, event handling
+- Custom hooks: Reusable logic (useAuth, useSSE, useDetections)
+
+*Key Component Implementations:*
+
+AuthContext:
+- Provides: login(), logout(), user object, isAuthenticated boolean
+- Token storage: localStorage.setItem('token', jwt)
+- Axios interceptor: Inject Authorization header on all requests
+- Token expiration handling: Auto-logout on 401 responses
+
+DataContext:
+- SSE connection initialization: new EventSource('/api/v1/realtime/detections')
+- Event listeners: onmessage → parse detection → update state
+- Broadcast to subscribers via context value
+- Auto-reconnect: EventSource built-in reconnection on connection loss
+
+DetectionTable:
+- Data fetching: useSWR('/api/v1/detections?page={page}&limit={limit}')
+- Filtering: Controlled inputs update URL params, trigger SWR refetch
+- Columns: Timestamp, Device Name, Confidence, Status, Action Button
+- Pagination: Server-side pagination with page/limit params
+- Real-time updates: Context subscription updates table without refetch
+
+DeviceMap:
+- Base layer: react-leaflet MapContainer + TileLayer (OpenStreetMap)
+- Device markers: Iterate devices, render Marker at (lat, lng)
+- Detection markers: Recent detections with color-coded icons (status-based)
+- Popups: Device info on marker click
+- Clustering: MarkerClusterGroup for dense regions
+
+**Real-time Integration Method:**
+
+*EventSource Connection:*
+```typescript
+const eventSource = new EventSource('/api/v1/realtime/detections', {
+  withCredentials: true
+});
+
+eventSource.onmessage = (event) => {
+  const detection = JSON.parse(event.data);
+  setDetections(prev => [detection, ...prev]);
+  showToastNotification(detection);
+};
+
+eventSource.onerror = (error) => {
+  console.error('SSE connection error', error);
+  // Auto-reconnect handled by browser
+};
+```
+
+*State Updates:*
+1. SSE message received in DataContext
+2. Parse JSON detection object
+3. Update detections state array (prepend new detection)
+4. Trigger React re-render
+5. DetectionTable component displays new row
+6. Optional: Show browser notification or toast alert
+
+**UI/UX Design Principles:**
+
+*Responsive Design:*
+- Mobile-first approach with Tailwind breakpoints
+- sm: 640px (mobile), md: 768px (tablet), lg: 1024px (desktop), xl: 1280px (wide)
+- Collapsible sidebar on mobile (hamburger menu)
+- Stacked layouts for small screens, multi-column for desktop
+
+*Accessibility:*
+- Semantic HTML elements (nav, main, section, article)
+- ARIA labels for icon buttons
+- Keyboard navigation support
+- Sufficient color contrast (WCAG AA)
+
+*User Feedback:*
+- Loading spinners during data fetch
+- Error messages for failed requests
+- Success notifications for actions (detection status update)
+- Toast notifications for new detections (unobtrusive)
+
+3.8.4 Objective 4: Performance Evaluation
+
+This section describes testing methodology in detail. Testing procedures only; no results, expected outcomes, or comparisons.
+
+**Testing Environment Setup:**
+
+*Location:* Semi-outdoor covered area (roofed patio) protecting hardware while exposing microphone to environmental acoustics.
+
+*Network:* Local WiFi 5 GHz, -45 dBm signal strength, minimal congestion.
+
+*Equipment:*
+- Raspberry Pi 4B edge device with INMP441 microphone
+- Portable Bluetooth speaker for controlled audio playback
+- Development laptop running backend (FastAPI + PostgreSQL) and dashboard (browser)
+- Metric measuring tape for distance measurements
+- Smartphone sound level meter app for SPL calibration
+- Digital clock for timestamp synchronization
+
+*Audio Samples:* 10-sample test set (5 chainsaw audio files, 5 non-chainsaw: lawnmower, birds, wind, angle grinder, forest ambience) selected for acoustic diversity.
+
+**Test 1: Model Training and Quantization Evaluation**
+
+*Purpose:* Evaluate model performance at each training stage and quantization impact.
+
+*Procedure:*
+
+Stage 1 Evaluation:
+1. Train classification head for 21 epochs on Google Colab
+2. Monitor validation PR-AUC after each epoch
+3. Record best validation PR-AUC and corresponding epoch
+4. Save checkpoint with highest validation PR-AUC
+
+Stage 2 Evaluation:
+1. Continue training with top 100 layers unfrozen for 79 epochs
+2. Monitor validation PR-AUC after each epoch
+3. Record final validation metrics: PR-AUC, accuracy, precision, recall, F1-score
+4. Save checkpoint with highest validation PR-AUC
+
+Test Set Evaluation (Float32 Baseline):
+1. Load best checkpoint from Stage 2
+2. Evaluate on 5,126 held-out test samples (single pass, no augmentation)
+3. Record metrics: accuracy, precision, recall, F1-score
+4. Generate confusion matrix
+5. Compute ROC curve and PR curve
+6. Identify optimal threshold via F1-score maximization on validation set
+
+Float16 Quantization Evaluation:
+1. Convert best float32 Keras model to TFLite float16 using TFLiteConverter
+2. Evaluate float16 model on same 5,126 test samples
+3. Record metrics: accuracy, precision, recall, F1-score
+4. Generate confusion matrix
+5. Compare float16 metrics to float32 baseline (compute deltas)
+
+Hybrid Quantization Evaluation (Optional):
+1. Convert model to hybrid quantization (INT8 weights, float16 activations)
+2. Evaluate on same 5,126 test samples
+3. Record metrics for comparison
+4. Decision criterion: Select quantization preserving >93% accuracy
+
+*Measurements:*
+- Validation PR-AUC per epoch (Stage 1 and Stage 2)
+- Test set metrics for each model variant
+- Model file sizes (MB)
+- Metric deltas: Δaccuracy, Δprecision, Δrecall, ΔF1
+
+*Success Criteria Definition:*
+- Stage 1: Validation PR-AUC ≥ 0.85
+- Stage 2: Validation PR-AUC ≥ 0.95
+- Float16 quantization: Test accuracy degradation ≤ 1 percentage point vs. float32
+
+**Test 2: Live Deployment Accuracy**
+
+*Purpose:* Measure classification performance under realistic acoustic playback conditions.
+
+*Procedure:*
+1. Position Bluetooth speaker 3 meters from Raspberry Pi microphone (measured with tape)
+2. Confirm edge device detection script running (systemctl status or manual launch)
+3. Play audio sample through speaker at 75% volume (calibrated to 85 dB SPL at 1 meter)
+4. Observe detection trigger (console log or backend POST confirmation)
+5. Record: Sample filename, Detection (yes/no), Confidence score (if detected), Latency (time.perf_counter() measurement in script)
+6. Repeat for all 10 samples
+7. Classify each outcome: True Positive (chainsaw detected), True Negative (non-chainsaw rejected), False Positive (non-chainsaw detected), False Negative (chainsaw missed)
+
+*Measurements:*
+- Detection count: TP, TN, FP, FN
+- Accuracy: (TP + TN) / 10
+- Precision: TP / (TP + FP)
+- Recall: TP / (TP + FN)
+- Mean confidence score for chainsaw detections
+- Mean inference latency per detection
+
+*Success Criteria Definition:*
+- Accuracy ≥ 80%
+- Precision ≥ 75%
+- Recall ≥ 75%
+
+**Test 3: Distance-Based Accuracy**
+
+*Purpose:* Characterize effective detection range under varying acoustic attenuation.
+
+*Procedure:*
+1. Mark positions at 10m, 20m, 50m, 100m from microphone using measuring tape
+2. Replicate Test 2 protocol at each distance (10 samples per distance)
+3. Maintain constant speaker volume (75%, 85 dB SPL at 1m)
+4. Record same measurements as Test 2 per distance
+5. Plot accuracy vs. distance curve
+6. Identify maximum distance achieving ≥80% accuracy threshold
+
+*Measurements:*
+- Accuracy at each distance (10m, 20m, 50m, 100m)
+- Precision and recall per distance
+- Mean confidence score per distance
+- Detection range boundary (distance where accuracy drops below 80%)
+
+*Success Criteria Definition:*
+- 10m accuracy ≥ 90%
+- Effective range (≥80% accuracy) ≥ 20m
+
+**Test 4: End-to-End System Accuracy**
+
+*Purpose:* Validate complete detection pipeline from edge inference through dashboard display.
+
+*Procedure:*
+1. Clear detection database: DELETE FROM detections (via pgAdmin)
+2. Ensure backend running (uvicorn) and dashboard open (browser)
+3. Play 20 audio samples (10 chainsaw, 10 non-chainsaw) at 3m distance
+4. For each sample: Record whether detection marker appears on dashboard map
+5. Verify detection count in database matches expected count
+6. Check for transmission failures: Compare edge device console logs (POST success) with database insertion count
+
+*Measurements:*
+- Chainsaw samples successfully displayed on dashboard: X / 10
+- Non-chainsaw samples NOT displayed (correct rejections): Y / 10
+- System accuracy: (X + Y) / 20
+- Data delivery success rate: DB detections / Edge device transmissions
+
+*Success Criteria Definition:*
+- System accuracy ≥ 95%
+- Data delivery success rate = 100% (zero transmission failures)
+
+**Test 5: Inference Latency**
+
+*Purpose:* Quantify edge device processing speed for real-time viability assessment.
+
+*Procedure:*
+1. Deploy automated latency measurement script (inference_latency_test.py) on Raspberry Pi
+2. Script configuration:
+   - Capture live microphone audio (16 kHz, 1-second chunks)
+   - Execute preprocessing + inference pipeline
+   - Measure time using time.perf_counter() (microsecond precision)
+   - Discard first 20 measurements (warmup period for cache/thermal stabilization)
+   - Collect 500 valid measurements
+   - Write measurements to CSV log file
+3. Run script: `python3 inference_latency_test.py`
+4. Wait for completion (~4-5 minutes)
+5. Transfer CSV to analysis environment
+6. Compute statistics: mean, std dev, min, max, 95th percentile, 99th percentile
+
+*Measurements:*
+- Mean inference latency (ms)
+- Standard deviation (ms)
+- Minimum latency (ms)
+- Maximum latency (ms)
+- 95th percentile latency (ms)
+- 99th percentile latency (ms)
+- Coefficient of variation: (std dev / mean) × 100%
+
+*Success Criteria Definition:*
+- Mean latency ≤ 80 ms
+- 95th percentile latency ≤ 100 ms
+
+**Test 6: End-to-End System Latency**
+
+*Purpose:* Measure user-perceived responsiveness from acoustic event to dashboard notification.
+
+*Procedure:*
+1. Prepare spreadsheet for manual timestamp logging (columns: Trial, Audio Start Time, Detection Display Time, Latency)
+2. Operator positions at laptop with dashboard visible and stopwatch/clock
+3. Trial protocol:
+   - Note current time (hh:mm:ss:ms format)
+   - Simultaneously press play on chainsaw audio file and start timer
+   - Observe dashboard map for new detection marker appearance
+   - Record timestamp when marker visible
+   - Calculate latency: Display Time - Start Time
+4. Repeat for 10 trials (10 different chainsaw samples)
+5. Compute statistics: mean, min, max, standard deviation
+
+*Measurements:*
+- End-to-end latency per trial (ms)
+- Mean end-to-end latency (ms)
+- Minimum latency (ms)
+- Maximum latency (ms)
+- Range: max - min
+
+*Success Criteria Definition:*
+- Mean end-to-end latency ≤ 5000 ms (5 seconds)
+
+**Test 7: Resource Consumption and 1-Hour Stability**
+
+*Purpose:* Assess computational resource utilization and validate operational stability during extended continuous operation.
+
+*Procedure:*
+1. Deploy resource monitoring script (resource_monitor.py) on Raspberry Pi
+2. Script configuration:
+   - Monitor CPU utilization (psutil.cpu_percent(), 10-second average)
+   - Monitor RAM consumption (psutil.virtual_memory().used, process RSS)
+   - Monitor CPU temperature (vcgencmd measure_temp)
+   - Log mean inference latency from recent buffer
+   - Sample every 60 seconds
+   - Write to CSV log file
+3. Start edge device detection script (continuous monitoring mode)
+4. Start resource monitor: `python3 resource_monitor.py`
+5. Play synthetic chainsaw audio every 3-5 minutes (14 total detections over 1 hour)
+6. Monitor for process crashes, exceptions, memory exhaustion, thermal throttling
+7. After 60 minutes: Stop scripts, transfer CSV logs
+8. Analyze: Compute mean, max, trend analysis (regression for memory leak detection)
+
+*Measurements:*
+- Mean CPU utilization (%)
+- Peak CPU utilization (%)
+- Mean RAM consumption (MB)
+- Peak RAM consumption (MB)
+- Mean CPU temperature (°C)
+- Peak CPU temperature (°C)
+- Mean inference latency during test (ms)
+- Detection success rate: successful detections / total playbacks
+- Error count: exceptions, crashes, restarts
+- Uptime: continuous operation duration without failure
+
+*Success Criteria Definition:*
+- Mean CPU utilization ≤ 80%
+- Mean RAM consumption ≤ 1000 MB (out of 4096 MB available)
+- Peak CPU temperature ≤ 75°C (below 80°C throttling threshold)
+- Detection success rate = 100%
+- Zero crashes or errors
+
+**Test 8: Dashboard Functionality Verification**
+
+*Purpose:* Validate all designed dashboard features operational under controlled conditions.
+
+*Procedure:*
+1. Prepare functional testing checklist (31 test cases covering all features)
+2. Configure test environment: Backend running, test database with sample data (50 detections, 3 devices), dashboard open in Chrome browser
+3. Execute test cases systematically:
+
+Authentication (5 test cases):
+- TC-01: User registration flow (admin creates new user)
+- TC-02: User login with valid credentials → success
+- TC-03: User login with invalid credentials → error message
+- TC-04: Logout → redirect to login page
+- TC-05: Protected route access when unauthenticated → redirect to login
+
+Detection Management (8 test cases):
+- TC-06: View detection table → displays data
+- TC-07: Filter detections by date range → correct subset
+- TC-08: Filter detections by device → correct subset
+- TC-09: Filter detections by confidence threshold → correct subset
+- TC-10: Update detection status to 'addressed' → database updated
+- TC-11: Add action notes to detection → saved to database
+- TC-12: Real-time detection notification → new row appears without refresh
+- TC-13: Pagination navigation → correct pages load
+
+Device Administration (6 test cases):
+- TC-14: View device list → displays all devices
+- TC-15: Register new device (admin only) → device added to database
+- TC-16: View device details → correct information displayed
+- TC-17: Device heartbeat status indicator → shows online/offline correctly
+- TC-18: Non-admin user attempts device registration → 403 Forbidden
+- TC-19: Delete device (admin only) → device removed, detections cascade deleted
+
+Map Visualization (5 test cases):
+- TC-20: Map loads with OSM tiles → map visible
+- TC-21: Device markers displayed at correct coordinates
+- TC-22: Detection markers displayed at correct coordinates
+- TC-23: Marker popup shows device/detection info → correct data
+- TC-24: Real-time detection → new marker appears on map without refresh
+
+Real-time Updates (4 test cases):
+- TC-25: SSE connection established → EventSource state = OPEN
+- TC-26: Backend sends detection → dashboard receives within 2 seconds
+- TC-27: Multiple tab scenario → all tabs receive events
+- TC-28: SSE connection lost → auto-reconnect within 10 seconds
+
+Analytics (3 test cases):
+- TC-29: Detection count statistics → correct aggregation
+- TC-30: Confidence distribution chart → displays data
+- TC-31: Device-wise comparison → correct data per device
+
+4. Record pass/fail for each test case
+5. Repeat critical tests in Firefox and Edge browsers (browser compatibility)
+6. Document any failures with screenshots and console error logs
+
+*Measurements:*
+- Test cases passed: X / 31
+- Test case pass rate: (X / 31) × 100%
+- Browser compatibility: Pass/fail per browser (Chrome, Firefox, Edge)
+- Failure categories: UI rendering, data fetch, real-time updates, authentication
+
+*Success Criteria Definition:*
+- Test case pass rate ≥ 95% (≤ 1 failure allowed)
+- Browser compatibility: All critical features functional in Chrome, Firefox, Edge
+
+
+3.9 System Limitations and Constraints
+
+**WiFi Dependency:**
+Prototype requires WiFi network connectivity for edge device-to-backend communication and dashboard-to-backend access. WiFi range (~30-50m indoor) restricts deployment locations to network-accessible environments. Remote forest locations lacking WiFi infrastructure cannot support this prototype. Field deployment requires alternative communication technologies (LoRaWAN, cellular, satellite) outside current scope.
+
+**Power Limitations:**
+Powerbank-based power supply (10,000 mAh, ~6-8 hour runtime) insufficient for continuous autonomous operation. Prototype suitable for controlled testing sessions lasting several hours but not for extended deployment. Operational systems require solar charging infrastructure, larger battery banks (50+ Ah), battery management systems, and weatherproof power enclosures exceeding capstone budget and scope.
+
+**Single-Device Scope:**
+Prototype validates single edge device operation without multi-device coordination, distributed data aggregation, or network management capabilities. Multi-device deployments introduce challenges including detection correlation (multiple devices detecting same event), mesh network coordination, coverage optimization, and backend scalability (hundreds/thousands of concurrent connections) not addressed in current implementation.
+
+**Controlled Environment Only:**
+Testing conducted in controlled indoor/semi-outdoor environments (22-25°C ambient, protected from precipitation, stable power/network) differs substantially from remote forest deployment conditions. Prototype hardware lacks weatherproof enclosures (IP65/IP67 rating), environmental hardening for temperature extremes (-10°C to 45°C), humidity protection (conformal coating), or physical security (tamper-resistant mounting). Results obtained from controlled testing may not reflect field performance under environmental stress.
+
+**No Field Deployment Capability:**
+System explicitly designed for controlled testing environments demonstrating system integration architecture and technology stack. Prototype NOT suitable for actual forest monitoring operations due to WiFi dependency, power limitations, lack of weatherproofing, and absence of long-range communication. Field deployment requires substantial additional engineering (solar power, cellular/LoRa communication, IP67 enclosures, multi-device coordination) outside capstone scope.
+
+**Model Generalization Constraints:**
+Training dataset sourced from internet repositories and limited field recordings may not represent acoustic diversity of all chainsaw models, cutting conditions, or environmental propagation effects. Model performance on acoustic signatures absent from training distribution remains uncertain without representative field validation data.
+
+**Acoustic Detection Limitations:**
+Audio-only detection vulnerable to acoustic mimicry from similar mechanical sounds (lawn mowers, generators, angle grinders). Single-modality approach lacks complementary verification (visual confirmation, vibration detection) that could reduce false positives through sensor fusion.
+
+
+3.10 Summary
+
+This chapter presented comprehensive methodology for developing WiFi-dependent prototype chainsaw detection system. Conceptual framework established multi-tier architecture spanning audio acquisition, edge AI inference, backend data management, and web dashboard visualization. Context diagram defined system boundary and external entity interactions. ERD specified normalized database schema with four tables supporting role-based access control, device management, and detection workflow.
+
+System architecture detailed five-layer design: hardware (Raspberry Pi 4B + INMP441 microphone), edge AI (TensorFlow Lite float16 inference), backend (FastAPI + PostgreSQL), database (normalized relational schema), and frontend (React TypeScript Vite dashboard with SSE). Software and hardware requirements tables enumerated all dependencies including Google Colab for model training, development tools, and runtime libraries.
+
+Development methodology organized implementation into six overlapping phases over 14-week timeline: literature review, model training, edge implementation, backend development, frontend development, and integration testing. Gantt chart visualized schedule with critical path through model training determining edge deployment readiness.
+
+Implementation methods specified procedures for each objective: Objective 1 (model fine-tuning using two-stage transfer learning, float16 quantization, edge deployment), Objective 2 (database schema design with RPC functions, FastAPI backend with JWT authentication, SSE implementation via PostgreSQL LISTEN/NOTIFY), Objective 3 (React component architecture, SSE integration via EventSource, responsive UI design), and Objective 4 (eight testing categories with detailed measurement procedures, success criteria definitions).
+
+System limitations acknowledged WiFi dependency, powerbank power constraints, single-device scope, controlled environment testing, and lack of field deployment capability. These constraints define prototype as demonstration of system integration architecture within controlled testing environments rather than operational forest monitoring solution.
+
+Chapter 4 presents evaluation results obtained by applying testing methodologies described in Section 3.8.4, analyzing performance across model accuracy, system latency, resource utilization, and dashboard functionality dimensions.
+
+---
+
+[END OF CHAPTER 3]
